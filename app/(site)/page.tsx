@@ -21,6 +21,7 @@ import { siteUrl } from "@/lib/site";
 import { telegramConfig } from "@/lib/telegram/api";
 import { whatsAppConfig } from "@/lib/whatsapp/wasender";
 import { seoMetadata } from "@/lib/seo";
+import { HONG_KONG_APIS_PATH } from "@/lib/apis";
 
 export async function generateMetadata() {
   const t = await getT();
@@ -153,6 +154,9 @@ export default async function Home({ searchParams }: PageProps<"/">) {
           <div className="mt-6 flex flex-wrap gap-2">
             <ButtonLink href="/sources" variant="tonal">
               {t("View all services")} <ArrowRight size={18} />
+            </ButtonLink>
+            <ButtonLink href={HONG_KONG_APIS_PATH} variant="text">
+              {t("Hong Kong Open Data APIs")}
             </ButtonLink>
             <ButtonLink href="/sources/providers" variant="text">
               {t("Search all providers")}

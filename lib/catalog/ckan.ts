@@ -11,9 +11,18 @@ export type CkanPackage = {
   resources?: Array<{ format?: string; is_api?: string; url?: string }>;
 };
 
-async function call<T>(lang: "en" | "tc", action: string, params: Record<string, string> = {}): Promise<T> {
+function ckanUrl(lang: "en" | "tc", action: string, params: Record<string, string> = {}) {
   const url = new URL(`${CKAN[lang]}/${action}`);
   for (const [key, value] of Object.entries(params)) url.searchParams.set(key, value);
+  return url;
+}
+
+export function packageMetadataUrl(id: string, lang: "en" | "tc" = "en") {
+  return ckanUrl(lang, "package_show", { id }).href;
+}
+
+async function call<T>(lang: "en" | "tc", action: string, params?: Record<string, string>): Promise<T> {
+  const url = ckanUrl(lang, action, params);
   const response = await fetch(url, { signal: AbortSignal.timeout(20_000), cache: "no-store", headers: { Accept: "application/json" } });
   if (!response.ok) throw new Error(`CKAN ${action} answered ${response.status}`);
   const body = (await response.json()) as { success: boolean; result: T; error?: { message?: string } };

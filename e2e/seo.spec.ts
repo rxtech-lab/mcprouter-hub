@@ -46,7 +46,43 @@ test("robots and sitemap publish canonical content, excluding account and transi
   const xml = await sitemap.text();
   expect(xml).toContain("/en/sources/hko-weather</loc>");
   expect(xml).toContain("/zh-HK/guides/cursor</loc>");
+  expect(xml).toContain("/zh-HK/sources/apis/hong-kong</loc>");
+  expect(xml).toContain("/en/sources/api/API-0014</loc>");
   expect(xml).not.toMatch(/\/dashboard|\/keys|\?chat=|\?q=/);
+});
+
+test("the Hong Kong API directory and both request examples are visible in initial crawler HTML", async ({ request }) => {
+  const options = { headers: { "User-Agent": "Googlebot" } };
+  const hub = await request.get("/zh-HK/sources/apis/hong-kong", options);
+  expect(hub.status()).toBe(200);
+  const hubHtml = await hub.text();
+  expect(hubHtml).toContain("香港開放數據 API");
+  expect(hubHtml).toContain('href="/zh-HK/sources/api/API-0014"');
+  expect(hubHtml).toContain('rel="canonical" href="http://localhost:3199/zh-HK/sources/apis/hong-kong"');
+  expect(hubHtml).toContain('name="robots" content="index, follow"');
+
+  const reference = await request.get("/en/sources/api/API-0014", options);
+  expect(reference.status()).toBe(200);
+  const referenceHtml = await reference.text();
+  expect(referenceHtml).toContain("MTR Next Train API");
+  expect(referenceHtml).toContain('name="robots" content="index, follow"');
+  expect(referenceHtml).toContain('rel="canonical" href="http://localhost:3199/en/sources/api/API-0014"');
+  expect(referenceHtml).toContain("http://localhost:3199/api/mcp/s/mtr/streamable");
+  expect(referenceHtml).toContain("MCPROUTER_API_KEY");
+  expect(referenceHtml).toContain("mtr_next_train");
+  expect(referenceHtml).toContain("getSchedule.php?line=TML&amp;sta=HUH&amp;lang=EN");
+});
+
+test("the API directory links to canonical articles and keeps dialog URLs out of the index", async ({ request }) => {
+  const options = { headers: { "User-Agent": "Googlebot" } };
+  const directory = await request.get("/en/sources/apis", options);
+  expect(directory.status()).toBe(200);
+  expect(await directory.text()).toContain('href="/en/sources/api/API-0014"');
+  const dialog = await request.get("/en/sources/apis?page=2&api=API-0014", options);
+  expect(dialog.status()).toBe(200);
+  const dialogHtml = await dialog.text();
+  expect(dialogHtml).toContain('name="robots" content="noindex, follow"');
+  expect(dialogHtml).toContain('rel="canonical" href="http://localhost:3199/en/sources/api/API-0014"');
 });
 
 for (const { entry, path, locale } of [
@@ -59,7 +95,8 @@ for (const { entry, path, locale } of [
     const cdp = await page.context().newCDPSession(page);
     await cdp.send("Emulation.setCPUThrottlingRate", { rate: 12 });
     await page.goto(path);
-    const link = page.locator(`a[href^="/${locale}/sources/api/"]`).first();
+    const scope = entry === "tracker dialog" ? page.getByRole("dialog") : page;
+    const link = scope.locator(`a[href^="/${locale}/sources/api/"]`).first();
     const href = await link.getAttribute("href");
     expect(href).toBeTruthy();
     await link.click();
@@ -76,7 +113,7 @@ for (const { entry, path, locale } of [
 
 test("public guides and service content fit a mobile viewport", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  for (const path of ["/en/guides", "/zh-HK/guides/cursor", "/en/sources/hko-weather"]) {
+  for (const path of ["/en/guides", "/zh-HK/guides/cursor", "/en/sources/hko-weather", "/zh-HK/sources/apis/hong-kong", "/en/sources/api/API-0014"]) {
     await page.goto(path);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);

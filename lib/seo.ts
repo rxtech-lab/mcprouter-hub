@@ -18,7 +18,8 @@ export function languageAlternates(path: string) {
 
 export function canonicalQuery(path: string, query: URLSearchParams) {
   const result = new URLSearchParams();
-  // Lists retain their distinct pages. Dialog, chat and tracking state never change canonical content.
+  // Only unfiltered pagination represents another canonical list page.
+  if (!indexableQuery(query)) return "";
   if (path === "/sources/apis" || path === "/sources/providers" || path.startsWith("/sources/providers/")) {
     const page = query.get("page");
     if (page && /^[1-9]\d*$/.test(page) && Number.isSafeInteger(Number(page)) && Number(page) > 1) result.set("page", page);

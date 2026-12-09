@@ -6,11 +6,11 @@ import { formatNumber } from "@/lib/format";
 import { catalogueRender, getT } from "@/lib/i18n/server";
 
 /** Title and tabs shared by the Services, APIs and Providers lists. */
-export async function SourcesHeader() {
+export async function SourcesHeader({ title }: { title?: string }) {
   const [totals, t] = await Promise.all([catalogueRender().locale ? cachedCatalogueTotals() : catalogueTotals(), getT()]);
   return (
     <div className="mb-6">
-      <h1 className="type-headline-large md:type-display-small">{t("Data sources")}</h1>
+      <h1 className="type-headline-large md:type-display-small">{title ?? t("Data sources")}</h1>
       <p className="mt-2 max-w-2xl type-body-large text-on-surface-variant">
         {t("McpRouter connects data and services to your MCP clients.")}
         {totals.datasets
