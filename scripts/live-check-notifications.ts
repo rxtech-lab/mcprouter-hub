@@ -1,4 +1,4 @@
-export type Check = { id: string; service: string; ok: boolean; error?: string; ms: number };
+export type Check = { id: string; service: string; ok: boolean | null; error?: string; skipReason?: string; ms: number };
 export type Entry = { failures: number; since: string; error: string; alerted: boolean };
 export type State = Record<string, Entry>;
 export type Notification = Check & Entry;
@@ -8,6 +8,7 @@ export function prepareNotifications(state: State, checks: Check[], threshold: n
   const alerts: Notification[] = [];
   const recovered: Notification[] = [];
   for (const check of checks) {
+    if (check.ok === null) continue;
     const previous = state[check.id];
     if (check.ok) {
       if (previous?.alerted) recovered.push({ ...check, ...previous });

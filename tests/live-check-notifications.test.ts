@@ -44,3 +44,13 @@ it("resets an unreported failure after a healthy check and leaves unselected che
   prepareNotifications(state, [healthy], 3, "later");
   expect(state).toEqual({});
 });
+
+it("preserves an outstanding alert when a check is skipped", () => {
+  const state: State = {};
+  const { alerts } = prepareNotifications(state, [failed], 1, "now");
+  acknowledgeNotifications(state, alerts, []);
+  const skipped = { ...healthy, ok: null, skipReason: "No live data available" };
+  expect(prepareNotifications(state, [skipped], 1, "later")).toEqual({ alerts: [], recovered: [] });
+  expect(state[failed.id]).toMatchObject({ alerted: true, failures: 1 });
+  expect(prepareNotifications(state, [healthy], 1, "later").recovered).toHaveLength(1);
+});

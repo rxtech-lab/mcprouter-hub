@@ -80,6 +80,24 @@ describe("Commerce batch060", () => {
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
+  it.each(batch060.slice(0, 2))("preserves and filters the new receipts and expenses indicators for $api", async (c) => {
+    const units = { en: "HK$ million", tc: "百萬港元", sc: "百万港元" };
+    for (const [lang, svDesc] of Object.entries(units)) {
+      const fixture = fixture060(c.table, lang);
+      const added = ["OE", "TR"].map((sv, index) => ({
+        ...fixture.dataSet[0], period: "2025", sv, svDesc, figure: 1000 + index, sd_value: "",
+      }));
+      fixture.dataSet.push(...added);
+      fixture.header.count.noOfRecords = fixture.dataSet.length;
+      fetchMock.mockResolvedValueOnce(Response.json(fixture));
+      for (const row of added) {
+        const { data } = await call(c.tool, { lang, period: "2025", indicator: row.sv, measure: "hkd_million" });
+        expect(data).toMatchObject({ total: 1, results: [{ ...row, measure: "hkd_million" }] });
+      }
+    }
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+  });
+
   it.each(batch060)("filters every supported dimension, measure, indicator and frequency for $api", async (c) => {
     const fixture = fixture060(c.table);
     fetchMock.mockResolvedValueOnce(Response.json(fixture));

@@ -1,4 +1,5 @@
 import { UpstreamError } from "@/lib/mcp/fetcher";
+import { malformed, record } from "@/lib/mcp/spatial";
 import type { HandlerContext, ToolHandler } from "@/lib/mcp/types";
 
 /**
@@ -126,11 +127,15 @@ function trackPoint(item: Xml, lang: Lang, withDistance: boolean): TrackPoint | 
 type Listed = { id: number; name: string; chineseName: string | null };
 
 async function currentCyclones(context: HandlerContext): Promise<Listed[]> {
-  const body = (await context.fetchUpstream(LIST_URL, { format: "xml" })) as Xml;
-  const list = (body?.TropicalCycloneList ?? {}) as Xml;
-  return many(list.TropicalCyclone)
+  const body = await context.fetchUpstream(LIST_URL, { format: "xml" });
+  const list = record(body) ? body.TropicalCycloneList : undefined;
+  if (list === "") return [];
+  if (!record(list)) return malformed("Hong Kong Observatory cyclone list");
+  const cyclones = many(list.TropicalCyclone)
+    .filter(record)
     .map((item) => ({ id: Number(text(item.TropicalCycloneID)), name: text(item.TropicalCycloneEnglishName), chineseName: text(item.TropicalCycloneChineseName) || null }))
     .filter((item) => Number.isInteger(item.id) && item.id > 0);
+  return cyclones.length ? cyclones : malformed("Hong Kong Observatory cyclone list");
 }
 
 async function fetchTrack(id: number, context: HandlerContext): Promise<Xml> {
@@ -192,6 +197,12 @@ function parseTrack(id: number, track: Xml, listed: Listed | undefined, lang: La
 
 const NONE = "The Hong Kong Observatory is not tracking any tropical cyclone right now.";
 
+export class NoActiveCycloneError extends Error {
+  constructor() {
+    super(`${NONE} Pass the id of an earlier cyclone to read its last track.`);
+  }
+}
+
 export type CycloneSummary = Omit<CycloneTrack, "past" | "forecast"> & { forecastPoints: number };
 
 export const tropicalCyclones: ToolHandler = async (input, context) => {
@@ -221,7 +232,7 @@ export const cycloneTrack: ToolHandler = async (input, context) => {
   // The list gives the Chinese name, and the id when none was asked for.
   const [track, listed] = await Promise.all([id ? fetchTrack(id, context) : undefined, currentCyclones(context)]);
   if (!id) {
-    if (!listed.length) throw new Error(`${NONE} Pass the id of an earlier cyclone to read its last track.`);
+    if (!listed.length) throw new NoActiveCycloneError();
     return parseTrack(listed[0].id, await fetchTrack(listed[0].id, context), listed[0], lang);
   }
   return parseTrack(id, track!, listed.find((item) => item.id === id), lang);
