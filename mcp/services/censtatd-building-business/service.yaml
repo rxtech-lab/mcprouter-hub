@@ -31,6 +31,7 @@ lang:
     tc: tc
     sc: sc
 cacheTtl: 3600
+app: {}
 tools:
   - name: architecture_selected_statistics
     title: Selected statistics for all companies in the industry group of architectural, surveying and engineering services (615-73002)
@@ -56,7 +57,7 @@ tools:
       indicator:
         type: string
         in: local
-        description: "Original variable codes: ASE_FEE = Architectural, surveying and engineering design and consultancy fees; BR_OTH = Other business receipts; COMP = Compensation of employees; CONSUM = Consumption of materials and supplies; fuels, electricity and water; and maintenance services; GS = Gross surplus; HC = Number of companies; IVA = Industry value added; MIS_EXP = Miscellaneous operating expenses; PE_ASEA = Number of persons engaged; SERV_INC = Service income. Growth rates use the same indicator with measure=yoy_percent where available."
+        description: "Original variable codes: ASE_FEE = Architectural, surveying and engineering design and consultancy fees; BR_OTH = Other business receipts; COMP = Compensation of employees; CONSUM = Consumption of materials and supplies; fuels, electricity and water; and maintenance services; GS = Gross surplus; HC = Number of companies; IVA = Industry value added; MIS_EXP = Miscellaneous operating expenses; OE = Operating expenses; PE_ASEA = Number of persons engaged; SERV_INC = Service income; TR = Total receipts. Growth rates use the same indicator with measure=yoy_percent where available."
         enum:
           - ASE_FEE
           - BR_OTH
@@ -66,8 +67,10 @@ tools:
           - HC
           - IVA
           - MIS_EXP
+          - OE
           - PE_ASEA
           - SERV_INC
+          - TR
       industry:
         type: string
         in: local
@@ -127,7 +130,7 @@ tools:
       indicator:
         type: string
         in: local
-        description: "Original variable codes: COMP = Compensation of employees; CONSUM = Consumption of materials and supplies; fuels, electricity and water; and maintenance services; GROSS_MAR = Gross margin of real estate development projects; GS = Gross surplus; HC = Number of companies; IVA = Industry value added; MIS_EXP = Miscellaneous operating expenses; PE_ASEA = Number of persons engaged; SERV_RENT = Service and rental income. Growth rates use the same indicator with measure=yoy_percent where available."
+        description: "Original variable codes: COMP = Compensation of employees; CONSUM = Consumption of materials and supplies; fuels, electricity and water; and maintenance services; GROSS_MAR = Gross margin of real estate development projects; GS = Gross surplus; HC = Number of companies; IVA = Industry value added; MIS_EXP = Miscellaneous operating expenses; OE = Operating expenses; PE_ASEA = Number of persons engaged; SERV_RENT = Service and rental income; TR = Total receipts. Growth rates use the same indicator with measure=yoy_percent where available."
         enum:
           - COMP
           - CONSUM
@@ -136,8 +139,10 @@ tools:
           - HC
           - IVA
           - MIS_EXP
+          - OE
           - PE_ASEA
           - SERV_RENT
+          - TR
       industry:
         type: string
         in: local

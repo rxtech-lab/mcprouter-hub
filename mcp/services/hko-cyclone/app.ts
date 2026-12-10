@@ -92,7 +92,7 @@ function cyclones(view: View) {
                   ? h("span", { class: "muted" }, `closest ${cyclone.closestApproach.distanceKm.toLocaleString("en-HK")} km, ${fmt.dateTime(cyclone.closestApproach.time)}`)
                   : null,
               ),
-              onclick: () => void app.sendMessage(`Show the track of tropical cyclone ${cyclone.name} (id ${cyclone.id}).`),
+              onclick: app.canSendMessage ? () => void app.sendMessage(`Show the track of tropical cyclone ${cyclone.name} (id ${cyclone.id}).`) : undefined,
               hint: "Show the track",
             }),
           ),

@@ -39,10 +39,10 @@ function routes(view: View, operator: Operator) {
       leading: ui.badge(route.route),
       title: `${fmt.title(fmt.pick(route, "orig"))} → ${fmt.title(fmt.pick(route, "dest"))}`,
       subtitle: route.bound ? `${direction === "outbound" ? "Outbound" : "Inbound"}${special ? ` · special service ${route.service_type}` : ""}` : null,
-      trailing: ui.icon("ask", 16),
+      trailing: app.canSendMessage ? ui.icon("ask", 16) : null,
       hint: "List the stops",
-      onclick: () =>
-        void app.sendMessage(`List the stops of ${operator.name} route ${route.route} ${direction}${special ? ` service type ${route.service_type}` : ""} with their names.`),
+      onclick: app.canSendMessage ? () =>
+        void app.sendMessage(`List the stops of ${operator.name} route ${route.route} ${direction}${special ? ` service type ${route.service_type}` : ""} with their names.`) : undefined,
     });
   });
   return [
@@ -147,9 +147,9 @@ function gmbRoutes(view: View, operator: Operator) {
       ? h(
           "div",
           { class: "chips" },
-          codes.map((code) =>
-            h("button", { type: "button", class: "chip row-action", title: `Show route ${code}`, onclick: () => void app.sendMessage(`Show green minibus route ${code} in ${region}.`) }, String(code)),
-          ),
+          codes.map((code) => app.canSendMessage
+            ? h("button", { type: "button", class: "chip row-action", title: `Show route ${code}`, onclick: () => void app.sendMessage(`Show green minibus route ${code} in ${region}.`) }, String(code))
+            : ui.chip(String(code))),
         )
       : ui.empty("No routes in this region."),
   ];
@@ -174,9 +174,9 @@ function gmbRoute(view: View, operator: Operator) {
                 ui.row({
                   title: `${fmt.pick(direction, "orig")} → ${fmt.pick(direction, "dest")}`,
                   subtitle: [headway(direction), fmt.pick(direction, "remarks")].filter(Boolean).join(" · ") || null,
-                  trailing: ui.icon("ask", 16),
+                  trailing: app.canSendMessage ? ui.icon("ask", 16) : null,
                   hint: "List the stops",
-                  onclick: () => void app.sendMessage(`List the stops of green minibus route_id ${variant.route_id} route_seq ${direction.route_seq}.`),
+                  onclick: app.canSendMessage ? () => void app.sendMessage(`List the stops of green minibus route_id ${variant.route_id} route_seq ${direction.route_seq}.`) : undefined,
                 }),
               ),
             ),
@@ -275,9 +275,9 @@ function nlbRoutes(view: View, operator: Operator) {
       leading: ui.badge(route.routeNo),
       title: fmt.pick(route, "routeName"),
       subtitle: [route.overnightRoute ? "Overnight" : null, route.specialRoute ? "Special service" : null].filter(Boolean).join(" · ") || null,
-      trailing: ui.icon("ask", 16),
+      trailing: app.canSendMessage ? ui.icon("ask", 16) : null,
       hint: "List the stops",
-      onclick: () => void app.sendMessage(`List the stops of New Lantao Bus route ${route.routeNo} (routeId ${route.routeId}, ${fmt.pick(route, "routeName", "en")}).`),
+      onclick: app.canSendMessage ? () => void app.sendMessage(`List the stops of New Lantao Bus route ${route.routeNo} (routeId ${route.routeId}, ${fmt.pick(route, "routeName", "en")}).`) : undefined,
     }),
   );
   return [

@@ -44,6 +44,7 @@
     "firebase": "^13.4.0",
     "lucide-react": "^1.89.0",
     "mcp-handler": "^2.5.0",
+    "monaco-editor": "0.58.0",
     "next": "16.5.1",
     "next-auth": "5.0.0-beta.32",
     "papaparse": "^5.7.1",

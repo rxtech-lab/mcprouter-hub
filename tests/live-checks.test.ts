@@ -1,5 +1,7 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { services } from "@/generated/registry";
+import { setCacheForTesting } from "@/lib/mcp/cache";
+import { executeTool } from "@/lib/mcp/runtime";
 import { hkDate, liveCases } from "@/mcp/live-checks";
 
 describe("live check inputs", () => {
@@ -25,4 +27,35 @@ describe("live check inputs", () => {
     expect(hkDate(0, new Date("2026-10-18T16:30:00Z"))).toBe("20261019");
     expect(hkDate(-1, new Date("2026-10-18T15:30:00Z"))).toBe("20261017");
   });
+});
+
+describe("cyclone track live check", () => {
+  const service = services.find((item) => item.id === "hko-cyclone")!;
+  const tool = service.tools.find((item) => item.name === "hko_cyclone_track")!;
+  const check = liveCases.hko_cyclone_track;
+
+  beforeEach(() => {
+    setCacheForTesting({ get: async () => null, set: async () => {}, delete: async () => {}, expireTag: async () => {} });
+  });
+  afterEach(() => {
+    setCacheForTesting(null);
+    vi.unstubAllGlobals();
+  });
+
+  it("skips a valid empty Observatory list", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("<TropicalCycloneList></TropicalCycloneList>")));
+    const inactive = await executeTool(service, tool, {}).catch((error: unknown) => error);
+    expect(inactive).toMatchObject({ message: expect.stringMatching(/not tracking any tropical cyclone/) });
+    expect(check.skipOn?.(inactive)).toBe(true);
+  });
+
+  it.each(["<html>Maintenance</html>", "<TropicalCycloneList><TropicalCyclone /></TropicalCycloneList>"])(
+    "fails for a malformed Observatory list (%s)",
+    async (body) => {
+      vi.stubGlobal("fetch", vi.fn(async () => new Response(body)));
+      const failure = await executeTool(service, tool, {}).catch((error: unknown) => error);
+      expect(failure).toMatchObject({ code: "upstream_parse" });
+      expect(check.skipOn?.(failure)).toBe(false);
+    },
+  );
 });

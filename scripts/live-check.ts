@@ -57,11 +57,17 @@ const callTool: CallTool = (name, input) => {
 };
 
 /** One attempt: resolve the input, call the tool, apply the case's check. */
-async function attempt(tool: ToolDefinition): Promise<{ input: ToolInput; result: ToolResult }> {
+async function attempt(tool: ToolDefinition): Promise<{ input: ToolInput; result: ToolResult } | { skipReason: string }> {
   const testCase = liveCases[tool.name];
   if (!testCase) throw new Error(`No live check input in mcp/live-checks.ts`);
   const input = typeof testCase.input === "function" ? await testCase.input(callTool) : testCase.input;
-  const result = await callTool(tool.name, input);
+  let result: ToolResult;
+  try {
+    result = await callTool(tool.name, input);
+  } catch (error) {
+    if (testCase.skipOn?.(error)) return { skipReason: message(error) };
+    throw error;
+  }
   const problem = testCase.check?.(result);
   if (problem) throw new Error(problem);
   return { input, result };
@@ -69,16 +75,19 @@ async function attempt(tool: ToolDefinition): Promise<{ input: ToolInput; result
 
 async function runTool(service: ServiceDefinition, tool: ToolDefinition) {
   const started = Date.now();
+  const id = `tool:${tool.name}`;
   try {
-    const { value: { input, result }, attempts } = await retryCheck(() => attempt(tool), {
+    const { value, attempts } = await retryCheck(() => attempt(tool), {
       attempts: ATTEMPTS,
       delayMs: 2_000,
       onRetry: (attempt, error, delay) => console.warn(`RETRY tool:${tool.name}: attempt ${attempt}/${ATTEMPTS} failed — ${message(error)}; retrying in ${delay / 1000}s`),
     });
-    if (attempts > 1) console.log(`RECOVERED tool:${tool.name} on attempt ${attempts}/${ATTEMPTS}`);
-    return { check: { id: `tool:${tool.name}`, service: service.id, ok: true, ms: Date.now() - started } satisfies Check, input, result };
+    const check = { id, service: service.id, ms: Date.now() - started };
+    if ("skipReason" in value) return { check: { ...check, ok: null, skipReason: value.skipReason } satisfies Check };
+    if (attempts > 1) console.log(`RECOVERED ${id} on attempt ${attempts}/${ATTEMPTS}`);
+    return { check: { ...check, ok: true } satisfies Check, ...value };
   } catch (error) {
-    return { check: { id: `tool:${tool.name}`, service: service.id, ok: false, error: `${message(error)} (after ${ATTEMPTS} attempts)`, ms: Date.now() - started } satisfies Check };
+    return { check: { id, service: service.id, ok: false, error: `${message(error)} (after ${ATTEMPTS} attempts)`, ms: Date.now() - started } satisfies Check };
   }
 }
 
@@ -152,16 +161,25 @@ await Promise.all(
     for (const tool of tools) {
       const run = await runTool(service, tool);
       checks.push(run.check);
-      if (browser && hasApp(service, tool) && run.result) checks.push(await runApp(browser, service, tool, run.input!, run.result));
+      if (browser && "result" in run && hasApp(service, tool)) {
+        checks.push(await runApp(browser, service, tool, run.input, run.result));
+      }
     }
   }),
 );
 await browser?.close();
 
 checks.sort((a, b) => a.id.localeCompare(b.id));
-const failed = checks.filter((check) => !check.ok);
-for (const check of checks) console.log(`${check.ok ? "ok  " : "FAIL"} ${check.id} (${check.ms} ms)${check.error ? ` — ${check.error}` : ""}`);
-console.log(`\n${checks.length - failed.length}/${checks.length} checks passed.`);
+const failed = checks.filter((check) => check.ok === false);
+const skipped = checks.filter((check) => check.ok === null).length;
+const executed = checks.length - skipped;
+const totals = `${executed - failed.length}/${executed} checks passed${skipped ? `, ${skipped} skipped` : ""}`;
+for (const check of checks) {
+  const status = check.ok === null ? "SKIP" : check.ok ? "ok  " : "FAIL";
+  const detail = check.error ?? check.skipReason;
+  console.log(`${status} ${check.id} (${check.ms} ms)${detail ? ` — ${detail}` : ""}`);
+}
+console.log(`\n${totals}.`);
 
 // ---------------------------------------------------------------- state across runs
 
@@ -231,11 +249,13 @@ if (statePath) writeFileSync(statePath, `${JSON.stringify(state, null, 2)}\n`);
 if (process.env.GITHUB_STEP_SUMMARY) {
   const rows = checks.map((check) => {
     const streak = state[check.id]?.failures;
-    return `| ${check.ok ? "✅" : "❌"} | \`${check.id}\` | ${check.service} | ${streak ?? ""} | ${(check.error ?? "").replace(/\|/g, "\\|").replace(/\n/g, " ")} |`;
+    const status = check.ok === null ? "⏭️" : check.ok ? "✅" : "❌";
+    const detail = (check.error ?? check.skipReason ?? "").replace(/\|/g, "\\|").replace(/\n/g, " ");
+    return `| ${status} | \`${check.id}\` | ${check.service} | ${streak ?? ""} | ${detail} |`;
   });
   appendFileSync(
     process.env.GITHUB_STEP_SUMMARY,
-    [`## Live check: ${checks.length - failed.length}/${checks.length} passed`, "", "| | Check | Service | Failed runs in a row | Error |", "|---|---|---|---|---|", ...rows, ""].join("\n"),
+    [`## Live check: ${totals}`, "", "| | Check | Service | Failed runs in a row | Details |", "|---|---|---|---|---|", ...rows, ""].join("\n"),
   );
 }
 

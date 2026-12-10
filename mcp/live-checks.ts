@@ -1,5 +1,6 @@
 import type { ToolResult } from "@/lib/mcp/runtime";
 import type { ToolInput } from "@/lib/mcp/types";
+import { NoActiveCycloneError } from "@/mcp/services/hko-cyclone/handlers";
 
 /**
  * Inputs for the scheduled live check (`bun run live-check`), which calls every
@@ -17,6 +18,8 @@ export type LiveCase = {
   input: ToolInput | ((call: CallTool) => Promise<ToolInput>);
   /** Extra assertion on the result; return a message to fail the check. */
   check?: (result: ToolResult) => string | null;
+  /** A verified upstream state in which the tool has no result to check. */
+  skipOn?: (error: unknown) => boolean;
 };
 
 /** YYYYMMDD in Hong Kong, `days` from today. */
@@ -445,7 +448,7 @@ export const liveCases: Record<string, LiveCase> = {
 
   // hko-cyclone (empty when there's no tropical cyclone)
   hko_tropical_cyclones: { input: {} },
-  hko_cyclone_track: { input: {} },
+  hko_cyclone_track: { input: {}, skipOn: (error) => error instanceof NoActiveCycloneError },
 
   // hko-regional
   hko_rainfall_past_hour: { input: {}, check: nonEmpty },
