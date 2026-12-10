@@ -1,5 +1,5 @@
 import { seoMetadata } from "@/lib/seo";
-import { CircleCheck, Clock, ExternalLink, GitPullRequest, Wrench } from "lucide-react";
+import { ArrowRight, CircleCheck, Clock, ExternalLink, GitPullRequest, Wrench } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "@/components/localized-link";
 import { Badge } from "@/components/m3/chip";
@@ -10,7 +10,9 @@ import { Pagination } from "@/components/m3/pagination";
 import { LinearProgress } from "@/components/m3/progress";
 import { SearchBar } from "@/components/m3/search-bar";
 import manifest from "@/generated/manifest.json";
+import { apiDescription, hongKongApiReferences } from "@/lib/api-reference";
 import {
+  apiDetailPath,
   API_CATEGORIES,
   API_CATEGORY_LABELS,
   API_KIND_LABELS,
@@ -21,6 +23,7 @@ import {
   APIS_PAGE_SIZE,
   filterApis,
   findApi,
+  HONG_KONG_APIS_PATH,
   type ApiEntry,
 } from "@/lib/apis";
 import { getT } from "@/lib/i18n/server";
@@ -33,12 +36,13 @@ import { parseApiParams, type ApiParams } from "./params";
 
 export async function generateMetadata({ searchParams }: PageProps<"/sources/apis">): Promise<Metadata> {
   const t = await getT();
-  const selected = findApi(parseApiParams(await searchParams).api);
-  if (selected) {
-    const metadata = await seoMetadata(selected.title, selected.description, `/sources/api/${selected.id}`);
-    return { ...metadata, ...(selected.status === "coming-soon" ? { robots: { index: false, follow: true } } : {}) };
-  }
-  return seoMetadata(t("MCP APIs"), t("Every open data API mcprouter serves as MCP tools, and the ones coming soon."));
+  const query = await searchParams;
+  const selected = findApi(parseApiParams(query).api);
+  const reference = selected && hongKongApiReferences[selected.id];
+  const metadata = selected
+    ? await seoMetadata(t(reference ? reference.title : selected.title), reference ? t(reference.description) : apiDescription(selected), apiDetailPath(selected.id))
+    : await seoMetadata(t("Open Data API Directory"), t("Browse public APIs and datasets by provider or category. Find publisher documentation, request examples and MCP support."));
+  return query.api === undefined ? metadata : { ...metadata, robots: { index: false, follow: true } };
 }
 
 const PATH = "/sources/apis";
@@ -87,7 +91,11 @@ export default async function ApisPage({ searchParams }: PageProps<"/sources/api
 
   return (
     <>
-      <SourcesHeader />
+      <SourcesHeader title={t("Open Data API Directory")} />
+
+      <Link href={HONG_KONG_APIS_PATH} className="state-layer mb-5 inline-flex min-h-11 items-center gap-2 rounded-sm px-3 type-label-large text-primary">
+        {t("Hong Kong Open Data APIs")} <ArrowRight size={18} aria-hidden />
+      </Link>
 
       <section className="flex flex-col gap-3 rounded-xl bg-surface-container-low p-5 md:p-6">
         <div className="flex flex-wrap items-end justify-between gap-2">
@@ -148,22 +156,29 @@ export default async function ApisPage({ searchParams }: PageProps<"/sources/api
         <>
           <ul className="stagger mt-6 grid gap-3 md:grid-cols-2" data-testid="api-list">
             {rows.map((api) => (
-              <li key={api.id}>
+              <li key={api.id} className="flex min-w-0 flex-col rounded-lg border border-outline-variant">
                 <Link
                   href={href({ ...list, api: api.id })}
                   scroll={false}
-                  className="state-layer flex h-full flex-col gap-2 rounded-lg border border-outline-variant p-4 text-on-surface"
+                  rel="nofollow"
+                  prefetch={false}
+                  className="state-layer flex flex-1 flex-col gap-2 rounded-t-lg p-4 text-on-surface"
                 >
                   <span className="flex items-center justify-between gap-2">
                     <code className="rounded-xs bg-surface-container-high px-2 py-0.5 font-mono text-[13px] text-on-surface-variant">{api.id}</code>
                     <StatusBadge api={api} t={t} />
                   </span>
                   <span className="type-title-medium">{api.title}</span>
-                  <span className="line-clamp-3 type-body-medium text-on-surface-variant">{api.description}</span>
+                  <span className="line-clamp-3 type-body-medium text-on-surface-variant">{apiDescription(api)}</span>
                   <span className="mt-auto type-body-small text-on-surface-variant">
                     {api.provider} · {t(API_CATEGORY_LABELS[api.category])} · {t(API_KIND_LABELS[api.kind])}
                   </span>
                 </Link>
+                <div className="border-t border-outline-variant px-4 py-2">
+                  <a href={localizedHref(apiDetailPath(api.id), t.locale)} aria-label={t("API details for {title}", { title: api.title })} className="inline-flex min-h-8 items-center gap-1 type-label-large text-primary hover:underline">
+                    {t("API details")} <ArrowRight size={16} aria-hidden />
+                  </a>
+                </div>
               </li>
             ))}
           </ul>
@@ -188,7 +203,7 @@ function ApiDetails({ api, closeHref, t }: { api: ApiEntry; closeHref: string; t
       actions={
         <div className="flex flex-wrap gap-3">
           {/* Replace the document so unhydrated metadata from the dialog cannot survive. */}
-          <a href={localizedHref(`/sources/api/${api.id}`, t.locale)} className={buttonClasses("outlined")}>{t("API details")}</a>
+          <a href={localizedHref(apiDetailPath(api.id), t.locale)} className={buttonClasses("outlined")}>{t("API details")}</a>
           <ButtonLink href={api.docs} target="_blank" rel="noreferrer" variant="tonal" icon={<ExternalLink size={18} />}>
             {t("API docs")}
           </ButtonLink>

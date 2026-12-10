@@ -9,6 +9,7 @@ export { API_CATEGORIES, API_KINDS, API_STATUSES, type ApiCategory, type ApiEntr
 
 /** Cards per page on /sources/apis. */
 export const APIS_PAGE_SIZE = 48;
+export const HONG_KONG_APIS_PATH = "/sources/apis/hong-kong";
 
 /** UI labels for each status, marked for translation; render with `t(API_STATUS_LABELS[status])`. */
 export const API_STATUS_LABELS: Record<ApiStatus, string> = { implemented: msg("Implemented"), "coming-soon": msg("Coming soon") };
@@ -57,6 +58,15 @@ export function filterApis(apis: ApiEntry[], { query, status, category, kind }: 
 
 export function findApi(id: string | undefined) {
   return id ? (apiTracker.apis.find((api) => api.id === id.toUpperCase()) ?? null) : null;
+}
+
+export function apiDetailPath(id: string) {
+  return `/sources/api/${id}`;
+}
+
+/** A public reference can be useful before its MCP tool is implemented. */
+export function isIndexableApi(api: ApiEntry, activeDatasetIds: ReadonlySet<string>) {
+  return api.status === "implemented" || api.datasets.some((id) => activeDatasetIds.has(id));
 }
 
 /** The APIs a service implements, in id order. */

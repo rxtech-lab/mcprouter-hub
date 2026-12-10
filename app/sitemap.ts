@@ -1,28 +1,29 @@
 import type { MetadataRoute } from "next";
-import { isNotNull, isNull } from "drizzle-orm";
+import { isNull } from "drizzle-orm";
 import { db } from "@/db";
 import { datasets } from "@/db/schema";
 import manifest from "@/generated/manifest.json";
-import { apiTracker } from "@/lib/apis";
+import { apiDetailPath, apiTracker, HONG_KONG_APIS_PATH, isIndexableApi } from "@/lib/apis";
 import { LOCALES } from "@/lib/i18n/config";
 import { localizedHref } from "@/lib/i18n/routing";
 import { MCP_CLIENTS } from "@/lib/mcp-clients";
-import { languageAlternates, seoOrigin } from "@/lib/seo";
-import { and } from "drizzle-orm";
+import { seoOrigin } from "@/lib/seo";
 
 export const revalidate = 3600;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const providers = await db.selectDistinct({ id: datasets.organization }).from(datasets)
-    .where(and(isNull(datasets.removedAt), isNotNull(datasets.organization)));
-  const paths = ["/", "/sources", "/sources/apis", "/sources/providers", "/guides",
+  const sources = await db.select({ id: datasets.id, organization: datasets.organization }).from(datasets)
+    .where(isNull(datasets.removedAt)).orderBy(datasets.id);
+  const activeDatasetIds = new Set(sources.map(({ id }) => id));
+  const providers = new Set(sources.flatMap(({ organization }) => organization ? [organization] : []));
+  const paths = ["/", "/sources", "/sources/apis", HONG_KONG_APIS_PATH, "/sources/providers", "/guides",
     ...manifest.services.map((service) => `/sources/${service.id}`),
-    ...apiTracker.apis.filter((api) => api.status === "implemented").map((api) => `/sources/api/${api.id}`),
-    ...providers.map((provider) => `/sources/providers/${encodeURIComponent(provider.id!)}`),
+    ...apiTracker.apis.filter((api) => isIndexableApi(api, activeDatasetIds)).map((api) => apiDetailPath(api.id)),
+    ...Array.from(providers, (provider) => `/sources/providers/${encodeURIComponent(provider)}`),
     ...MCP_CLIENTS.map((client) => `/guides/${client.id}`),
   ];
-  return paths.flatMap((path) => LOCALES.map((locale) => ({
-    url: `${seoOrigin()}${localizedHref(path, locale)}`,
-    alternates: { languages: languageAlternates(path) },
-  })));
+  // Page metadata carries hreflang. Listing just the localized URLs keeps
+  // the full catalogue sitemap within the deployment response size limit.
+  const origin = seoOrigin();
+  return paths.flatMap((path) => LOCALES.map((locale) => ({ url: origin + localizedHref(path, locale) })));
 }

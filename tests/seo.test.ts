@@ -1,5 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { NextRequest, type NextFetchEvent } from "next/server";
+import { serviceById } from "@/generated/registry";
+import { censusTableRequest, hongKongApiReferences } from "@/lib/api-reference";
+import { findApi, isIndexableApi } from "@/lib/apis";
 import { localizedHref, splitLocalePath } from "@/lib/i18n/routing";
 
 vi.mock("next/headers", () => ({ headers: async () => new Headers({ "x-site-path": "/login" }) }));
@@ -33,6 +36,7 @@ describe("public SEO routing", () => {
 
   it("retains list pagination but removes dialog and tracking state", () => {
     expect(canonicalQuery("/sources/apis", new URLSearchParams("page=2&chat=1&fullscreen=1&utm_source=test"))).toBe("?page=2");
+    expect(canonicalQuery("/sources/apis", new URLSearchParams("page=5&category=commerce"))).toBe("");
     expect(canonicalQuery("/sources/providers/hko", new URLSearchParams("page=3"))).toBe("?page=3");
     expect(canonicalQuery("/sources/hk-bus", new URLSearchParams("page=3&chat=1"))).toBe("");
     for (const page of ["1", "0", "-1", "NaN", "1e5", "99999999999999999"]) {
@@ -50,6 +54,34 @@ describe("public SEO routing", () => {
   it("excludes search and filter variants from the index, without excluding ordinary pagination", () => {
     for (const query of ["q=weather", "status=coming-soon", "category=weather", "kind=files", "api=1"]) expect(indexableQuery(new URLSearchParams(query))).toBe(false);
     expect(indexableQuery(new URLSearchParams("page=2&chat=1"))).toBe(true);
+  });
+
+  it("indexes public catalogue references independently of MCP availability", () => {
+    const missingSources = new Set<string>();
+    const statistics = findApi("API-0748")!;
+    const dataFiles = findApi("API-1642")!;
+    const activeSources = new Set([...statistics.datasets, ...dataFiles.datasets]);
+    expect(statistics.status).toBe("coming-soon");
+    expect(dataFiles.kind).toBe("files");
+    expect(isIndexableApi(statistics, activeSources)).toBe(true);
+    expect(isIndexableApi(dataFiles, activeSources)).toBe(true);
+    expect(isIndexableApi(statistics, missingSources)).toBe(false);
+    expect(isIndexableApi(findApi("API-0014")!, missingSources)).toBe(true);
+  });
+
+  it("builds direct requests for numbered C&SD tables using the publisher's language codes", () => {
+    expect(censusTableRequest("hk-censtatd-tablechart-645-95008", "zh-HK")).toContain("id=645-95008&lang=tc&full_series=1");
+    expect(censusTableRequest("hk-censtatd-tablechart-410-55111a", "zh-CN")).toContain("id=410-55111A&lang=sc");
+    expect(censusTableRequest("hk-censtatd-tablechart-fa100208", "en")).toBeUndefined();
+  });
+
+  it("keeps the Hong Kong reference requests aligned with the MCP tool contracts", () => {
+    for (const [id, reference] of Object.entries(hongKongApiReferences)) {
+      if (!reference) throw new Error("Missing API reference for " + id);
+      expect(findApi(id)?.services).toContain(reference.service);
+      const tool = serviceById.get(reference.service)?.tools.find((tool) => tool.name === reference.call.name);
+      expect(tool?.inputSchema.safeParse(reference.call.arguments).success, id).toBe(true);
+    }
   });
 
   it("includes the homepage brand without relying on the root layout title template", async () => {

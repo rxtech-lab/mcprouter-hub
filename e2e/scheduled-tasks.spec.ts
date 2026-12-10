@@ -9,8 +9,9 @@ test("creates, edits, pauses and deletes a scheduled task through dedicated view
   await page.getByLabel("Cron expression", { exact: true }).fill("0 9 * * 1-5");
   await page.getByLabel("Time zone", { exact: true }).fill("Asia/Shanghai");
   await page.getByRole("button", { name: "Save scheduled task" }).click();
-  await expect(page).toHaveURL(/\/tasks\/[a-f0-9-]+$/);
+  // The snackbar can expire before a cold task details page finishes loading.
   await expect(page.getByText("Scheduled task saved", { exact: true })).toBeVisible();
+  await expect(page).toHaveURL(/\/tasks\/[a-f0-9-]+$/);
   await expect(page.getByRole("navigation", { name: "Your scheduled tasks" })).toBeVisible();
   await expect(page.getByText("0 9 * * 1-5 (Asia/Shanghai)", { exact: false })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Next scheduled run" })).toBeVisible();

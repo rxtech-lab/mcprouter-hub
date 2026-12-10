@@ -1970,7 +1970,7 @@ msgstr "設定指南"
 msgid "Authentication"
 msgstr "身分驗證"
 
-#: app/(site)/guides/[client]/page.tsx app/(site)/page.tsx app/(site)/sources/[service]/page.tsx
+#: app/(site)/guides/[client]/page.tsx app/(site)/page.tsx app/(site)/sources/[service]/page.tsx app/(site)/sources/api/[id]/page.tsx
 msgid "Get an API key"
 msgstr "取得 API 金鑰"
 
@@ -2208,6 +2208,10 @@ msgstr "顯示 {total} 項服務中的 {shown} 項。前往服務頁面瀏覽完
 msgid "View all services"
 msgstr "查看所有服務"
 
+#: app/(site)/page.tsx app/(site)/sources/apis/hong-kong/page.tsx app/(site)/sources/apis/page.tsx
+msgid "Hong Kong Open Data APIs"
+msgstr "香港開放數據 API"
+
 #: app/(site)/page.tsx
 msgid "Search all providers"
 msgstr "搜尋所有數據提供者"
@@ -2252,7 +2256,7 @@ msgstr "{name} 機械人"
 msgid "Online now"
 msgstr "已上線"
 
-#: app/(site)/page.tsx app/(site)/sources/api/[id]/page.tsx app/(site)/sources/apis/page.tsx lib/apis.ts lib/site-search/catalogue.ts
+#: app/(site)/page.tsx app/(site)/sources/apis/page.tsx lib/apis.ts lib/site-search/catalogue.ts
 msgid "Coming soon"
 msgstr "即將推出"
 
@@ -2312,7 +2316,7 @@ msgstr "結果來自上游提供者，可能使用快取。請查看傳回數據
 msgid "What your assistant can call through this service."
 msgstr "你的 AI 助手可透過此服務調用的工具。"
 
-#: app/(site)/sources/[service]/page.tsx app/(site)/sources/api/[id]/page.tsx app/(site)/sources/sources-header.tsx
+#: app/(site)/sources/[service]/page.tsx app/(site)/sources/api/[id]/page.tsx app/(site)/sources/apis/hong-kong/page.tsx app/(site)/sources/sources-header.tsx
 msgid "APIs"
 msgstr "API"
 
@@ -2332,7 +2336,7 @@ msgstr "發布於 DATA.GOV.HK，調用工具時實時擷取。"
 msgid "Browse every DATA.GOV.HK provider"
 msgstr "瀏覽所有 DATA.GOV.HK 數據提供者"
 
-#: app/(site)/sources/[service]/page.tsx app/(site)/sources/api/[id]/page.tsx app/(site)/sources/apis/page.tsx
+#: app/(site)/sources/[service]/page.tsx app/(site)/sources/apis/page.tsx
 msgid "Available tools"
 msgstr "可用工具"
 
@@ -2340,9 +2344,61 @@ msgstr "可用工具"
 msgid "Display tools"
 msgstr "顯示工具"
 
-#: app/(site)/sources/api/[id]/page.tsx app/(site)/sources/apis/page.tsx
-msgid "API docs"
-msgstr "API 文件"
+#: app/(site)/sources/api/[id]/page.tsx
+msgid "{title} API"
+msgstr "{title} API"
+
+#: app/(site)/sources/api/[id]/page.tsx
+msgid "Find the source data and request details for {title}, published by {provider}."
+msgstr "查閱由{provider}發布的{title}，了解如何取得原始數據。"
+
+#: app/(site)/sources/api/[id]/page.tsx
+msgid "MCP tools available"
+msgstr "提供 MCP 工具"
+
+#: app/(site)/sources/api/[id]/page.tsx
+msgid "MCP support planned"
+msgstr "計劃支援 MCP"
+
+#: app/(site)/sources/api/[id]/page.tsx
+msgid "Request examples"
+msgstr "請求範例"
+
+#: app/(site)/sources/api/[id]/page.tsx
+msgid "Publisher documentation"
+msgstr "發布者文件"
+
+#: app/(site)/sources/api/[id]/page.tsx
+msgid "With MCPRouter"
+msgstr "透過 MCPRouter 呼叫"
+
+#: app/(site)/sources/api/[id]/page.tsx
+msgid "Set {variable} to an API key with access to this service."
+msgstr "將 {variable} 設為可存取此服務的 API 金鑰。"
+
+#: app/(site)/sources/api/[id]/page.tsx components/m3/copy-button.tsx components/setup-steps.tsx
+msgid "Copied"
+msgstr "已複製"
+
+#: app/(site)/sources/api/[id]/page.tsx
+msgid "Direct from the publisher"
+msgstr "直接向發布者發送請求"
+
+#: app/(site)/sources/api/[id]/page.tsx
+msgid "Find the publisher's resources"
+msgstr "查找發布者的數據資源"
+
+#: app/(site)/sources/api/[id]/page.tsx
+msgid "Send the request to {provider}."
+msgstr "向{provider}發送請求。"
+
+#: app/(site)/sources/api/[id]/page.tsx
+msgid "Query the DATA.GOV.HK catalogue. {field} contains the provider's endpoints or download links."
+msgstr "查詢 DATA.GOV.HK 數據目錄。{field} 包含發布者的 API 端點或下載連結。"
+
+#: app/(site)/sources/api/[id]/page.tsx
+msgid "MCP services"
+msgstr "MCP 服務"
 
 #: app/(site)/sources/apis/api-dialog.tsx
 msgid "Minimize"
@@ -2380,13 +2436,33 @@ msgstr "詢問有關 {title} 的問題。此處只可使用詳情面板中列出
 msgid "Ask about {title}…"
 msgstr "詢問有關 {title} 的問題…"
 
-#: app/(site)/sources/apis/page.tsx
-msgid "MCP APIs"
-msgstr "MCP API"
+#: app/(site)/sources/apis/hong-kong/page.tsx
+msgid "Copy cURL and MCP examples for Hong Kong open data, including MTR next trains, KMB and Citybus arrivals, Observatory weather and airport flights."
+msgstr "複製可直接使用的 cURL 及 MCP 範例，查詢港鐵下班列車、九巴及城巴到站時間、天文台天氣和機場航班等香港開放數據。"
+
+#: app/(site)/sources/apis/hong-kong/page.tsx lib/apis.ts
+msgid "Transport"
+msgstr "交通"
+
+#: app/(site)/sources/apis/hong-kong/page.tsx
+msgid "Weather and air quality"
+msgstr "天氣與空氣質素"
+
+#: app/(site)/sources/apis/hong-kong/page.tsx
+msgid "Addresses and finance"
+msgstr "地址與金融"
+
+#: app/(site)/sources/apis/hong-kong/page.tsx
+msgid "Browse the full API directory"
+msgstr "瀏覽完整 API 目錄"
 
 #: app/(site)/sources/apis/page.tsx
-msgid "Every open data API mcprouter serves as MCP tools, and the ones coming soon."
-msgstr "mcprouter 以 MCP 工具提供的所有開放數據 API，以及即將推出的 API。"
+msgid "Open Data API Directory"
+msgstr "開放數據 API 目錄"
+
+#: app/(site)/sources/apis/page.tsx
+msgid "Browse public APIs and datasets by provider or category. Find publisher documentation, request examples and MCP support."
+msgstr "按發布者或分類瀏覽公開 API 和數據集，查閱發布者文件、請求範例和 MCP 支援情況。"
 
 #: app/(site)/sources/apis/page.tsx lib/apis.ts lib/site-search/catalogue.ts
 msgid "Implemented"
@@ -2445,13 +2521,21 @@ msgid "Try another search, or clear the filters."
 msgstr "請嘗試其他搜尋字詞，或清除篩選條件。"
 
 #: app/(site)/sources/apis/page.tsx
+msgid "API details for {title}"
+msgstr "{title}的 API 詳情"
+
+#: app/(site)/sources/apis/page.tsx
+msgid "API details"
+msgstr "API 詳情"
+
+#: app/(site)/sources/apis/page.tsx
 msgid "API"
 msgid_plural "APIs"
 msgstr[0] "個 API"
 
 #: app/(site)/sources/apis/page.tsx
-msgid "API details"
-msgstr "API 詳情"
+msgid "API docs"
+msgstr "API 文件"
 
 #: app/(site)/sources/apis/page.tsx
 msgid "Show a custom view of the results."
@@ -3037,10 +3121,6 @@ msgstr "需要更多呼叫次數？前往帳單頁面查看增值選項。"
 msgid "Language"
 msgstr "語言"
 
-#: components/m3/copy-button.tsx components/setup-steps.tsx
-msgid "Copied"
-msgstr "已複製"
-
 #: components/m3/copy-button.tsx
 msgid "{what} to the clipboard"
 msgstr "{what}到剪貼簿"
@@ -3229,9 +3309,85 @@ msgstr "更改金鑰服務"
 msgid "Revoke key"
 msgstr "撤銷金鑰"
 
-#: lib/apis.ts
-msgid "Transport"
-msgstr "交通"
+#: lib/api-reference.ts
+msgid "MTR Next Train API"
+msgstr "港鐵實時列車資訊 API"
+
+#: lib/api-reference.ts
+msgid "Get live MTR arrival times by line and station in Hong Kong. Try the Tuen Ma Line at Hung Hom to see upcoming trains and destination codes."
+msgstr "按路線和車站查詢港鐵實時到站時間。以屯馬綫紅磡站為例，查看即將到站的列車和目的地代碼。"
+
+#: lib/api-reference.ts
+msgid "Hong Kong Light Rail Next Train API"
+msgstr "香港輕鐵實時列車資訊 API"
+
+#: lib/api-reference.ts
+msgid "Get the next Light Rail departures by stop and platform, with the route, destination and minutes to arrival. Try Tuen Mun Ferry Pier, stop 100."
+msgstr "按車站和月台查詢下一班輕鐵，取得路線、目的地及預計到站分鐘。範例使用屯門碼頭站，車站代碼為 100。"
+
+#: lib/api-reference.ts
+msgid "KMB and Long Win Bus ETA API"
+msgstr "九巴及龍運巴士到站時間 API"
+
+#: lib/api-reference.ts
+msgid "Get real-time Hong Kong bus arrivals for KMB and Long Win. The example requests arrival times along KMB route 1A using the standard service type."
+msgstr "查詢九巴及龍運巴士的實時到站資訊。範例使用標準服務類型，查詢九巴 1A 路綫沿途各站的到站時間。"
+
+#: lib/api-reference.ts
+msgid "Citybus ETA API"
+msgstr "城巴預計到站時間 API"
+
+#: lib/api-reference.ts
+msgid "Find real-time Citybus arrivals by Hong Kong route and stop. The example requests arrival times for route 1 at stop 001027."
+msgstr "按路線和車站查詢城巴實時到站資訊。範例查詢 1 號線在 001027 號站的預計到站時間。"
+
+#: lib/api-reference.ts
+msgid "Hong Kong Observatory Weather API"
+msgstr "香港天文台天氣 API"
+
+#: lib/api-reference.ts
+msgid "Read current Hong Kong Observatory (HKO) weather data, including station temperatures, district rainfall, humidity and the latest update time."
+msgstr "查閱香港天文台（HKO）的實時天氣數據，包括各站氣溫、各區雨量、濕度及最近更新時間。"
+
+#: lib/api-reference.ts
+msgid "Hong Kong 9-Day Weather Forecast API"
+msgstr "香港九天天氣預報 API"
+
+#: lib/api-reference.ts
+msgid "Get the Hong Kong Observatory's nine-day forecast with daily temperature ranges, humidity, winds and the chance of significant rain."
+msgstr "取得香港天文台的九天天氣預報，包括每日氣溫範圍、濕度、風勢及顯著降雨概率。"
+
+#: lib/api-reference.ts
+msgid "Hong Kong Airport Flight Information API"
+msgstr "香港機場航班資訊 API"
+
+#: lib/api-reference.ts
+msgid "Look up Hong Kong International Airport (HKG) arrivals and departures with flight status, gates and baggage belts. Try today's passenger arrivals."
+msgstr "查詢香港國際機場（HKG）的抵港及離港航班，包括航班狀態、登機閘口和行李轉盤。範例查詢今日抵港的客運航班。"
+
+#: lib/api-reference.ts
+msgid "Hong Kong Air Quality Health Index API"
+msgstr "香港空氣質素健康指數 API"
+
+#: lib/api-reference.ts
+msgid "Get the latest Air Quality Health Index (AQHI) and health risk by Hong Kong monitoring station. The Environmental Protection Department publishes the original feed as XML."
+msgstr "按監測站查詢香港最新的空氣質素健康指數（AQHI）和健康風險。環境保護署以 XML 格式發布原始數據。"
+
+#: lib/api-reference.ts
+msgid "HKMA Daily HIBOR API"
+msgstr "金管局每日香港銀行同業拆息 API"
+
+#: lib/api-reference.ts
+msgid "Fetch recent Hong Kong Interbank Offered Rate (HIBOR) fixings through the Hong Kong Monetary Authority's daily API or the corresponding MCP tool."
+msgstr "透過香港金融管理局的每日數據 API 或相應的 MCP 工具，查詢近期香港銀行同業拆息（HIBOR）的定息數據。"
+
+#: lib/api-reference.ts
+msgid "Hong Kong Address Lookup API"
+msgstr "香港地址搜尋 API"
+
+#: lib/api-reference.ts
+msgid "Search Hong Kong addresses by building or street name and get matching addresses and coordinates where available. Try Central Government Offices."
+msgstr "以大廈或街道名稱查詢香港地址，取得相符地址及可用的座標。範例搜尋政府總部。"
 
 #: lib/apis.ts
 msgid "Weather"

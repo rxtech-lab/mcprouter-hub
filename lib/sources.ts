@@ -2,6 +2,7 @@ import "server-only";
 import { and, asc, count, desc, eq, inArray, isNull, like, max, or, sql, type SQL } from "drizzle-orm";
 import { connection } from "next/server";
 import { unstable_cache } from "next/cache";
+import { cache } from "react";
 import { db } from "@/db";
 import { datasets } from "@/db/schema";
 import manifest from "@/generated/manifest.json";
@@ -93,6 +94,12 @@ const datasetColumns = {
   url: datasets.url,
   metadataModified: datasets.metadataModified,
 };
+
+/** Share the active source records between the API page and its metadata. */
+export const activeDatasets = cache(async (ids: string[]) => {
+  if (ids.length === 0) return [];
+  return db.select(datasetColumns).from(datasets).where(and(live, inArray(datasets.id, ids))).orderBy(asc(datasets.id));
+});
 
 /** One provider's datasets: ones mcprouter already serves first, then by title. */
 export async function listProviderDatasets(id: string, { query, apiOnly, page }: { query?: string; apiOnly?: boolean; page: number }) {
