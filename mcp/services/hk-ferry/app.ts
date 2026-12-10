@@ -24,7 +24,7 @@ function routes(view: View) {
                     title: `${route.from} → ${route.to}`,
                     subtitle: [route.fromPier && route.toPier ? `${route.fromPier} → ${route.toPier}` : null, route.service].filter(Boolean).join(" · ") || null,
                     trailing: route.direction ? ui.chip(route.direction) : null,
-                    onclick: () => void app.sendMessage(`Show the next sailings of ${route.operatorName} route ${route.route}${route.direction ? ` ${route.direction}` : ""}.`),
+                    onclick: app.canSendMessage ? () => void app.sendMessage(`Show the next sailings of ${route.operatorName} route ${route.route}${route.direction ? ` ${route.direction}` : ""}.`) : undefined,
                     hint: "Show the next sailings",
                   }),
                 ),

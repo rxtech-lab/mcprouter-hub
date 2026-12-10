@@ -7,7 +7,7 @@ import { createContext, useContext, useEffect, useMemo, useState, useSyncExterna
 import { IconButton } from "@/components/m3/button";
 import { Dialog } from "@/components/m3/dialog";
 import type { ActionResult } from "@/lib/action-result";
-import { useT } from "@/lib/i18n/client";
+import { useLocale, useT } from "@/lib/i18n/client";
 import { callAppTool, loadToolApp } from "@/lib/agent/mcp-app-actions";
 import type { ToolApp } from "@/lib/agent/mcp-apps";
 
@@ -22,9 +22,9 @@ const SANDBOX_URL = process.env.NEXT_PUBLIC_MCP_APP_SANDBOX_URL || "/mcp-app-san
 const HOST_INFO = { name: "mcprouter", version: "1.0.0" };
 const MAX_HEIGHT = 1600;
 
-type AppHost = { canCallTools: boolean; sendMessage: (text: string) => void };
+type AppHost = { canCallTools: boolean; sendMessage?: (text: string) => void };
 
-const AppHostContext = createContext<AppHost>({ canCallTools: false, sendMessage: () => {} });
+const AppHostContext = createContext<AppHost>({ canCallTools: false });
 
 /** What apps in this chat may do: members' apps can call tools; every app can ask a follow-up. */
 export function McpAppHost({ canCallTools, sendMessage, children }: AppHost & { children: ReactNode }) {
@@ -45,7 +45,7 @@ function loadApp(toolName: string, uri: string) {
   const key = `${server}|${uri}`;
   let load = loads.get(key);
   if (!load) {
-    load = loadToolApp(toolName, uri).then((result) => {
+    load = loadToolApp(toolName, uri).catch((): ActionResult<ToolApp> => ({ ok: false, error: "" })).then((result) => {
       if (!result.ok) loads.delete(key);
       return result;
     });
@@ -86,20 +86,22 @@ function styleVariables() {
   return variables;
 }
 
-function useHostContext(part: DynamicToolUIPart) {
+function useHostContext(part: DynamicToolUIPart, canSendMessage: boolean) {
   const dark = useSyncExternalStore(subscribeToScheme, () => window.matchMedia(darkQuery).matches, () => false);
+  const locale = useLocale();
   return useMemo(
     () => ({
       theme: dark ? ("dark" as const) : ("light" as const),
       displayMode: "inline" as const,
       availableDisplayModes: ["inline" as const],
-      locale: navigator.language,
+      locale,
+      canSendMessage,
       timeZone: "Asia/Hong_Kong",
       platform: "web",
-      styles: { variables: styleVariables() },
+      styles: { variables: typeof document === "undefined" ? {} : styleVariables() },
       toolInfo: { id: part.toolCallId, tool: { name: (part.toolMetadata?.toolName as string | undefined) ?? part.toolName } },
     }),
-    [dark, part.toolCallId, part.toolMetadata?.toolName, part.toolName],
+    [canSendMessage, dark, locale, part.toolCallId, part.toolMetadata?.toolName, part.toolName],
   );
 }
 
@@ -113,22 +115,26 @@ function messageText(params: unknown) {
     .trim();
 }
 
-type LoadState = { status: "loading" } | { status: "ready"; app: ToolApp } | { status: "error"; error: string };
+type LoadState = { status: "loading" } | { status: "ready"; app: ToolApp } | { status: "error" };
 
-export function ToolAppCard({ part, resourceUri, fallback }: { part: DynamicToolUIPart; resourceUri: string; fallback: ReactNode }) {
+export type ToolAppCalls = Required<Pick<MCPAppBridgeHandlers, "allowedTools" | "callTool">>;
+
+export function ToolAppCard({ part, resourceUri, fallback, toolCalls, dataAction = true }: {
+  part: DynamicToolUIPart; resourceUri: string; fallback: ReactNode; toolCalls?: ToolAppCalls; dataAction?: boolean;
+}) {
   const t = useT();
-  const host = useContext(AppHostContext);
+  const { canCallTools, sendMessage } = useContext(AppHostContext);
   const [load, setLoad] = useState<LoadState>({ status: "loading" });
   const [height, setHeight] = useState(0);
   const [showData, setShowData] = useState(false);
-  const hostContext = useHostContext(part);
+  const hostContext = useHostContext(part, Boolean(sendMessage));
   const running = part.state === "input-streaming" || part.state === "input-available";
   const failed = part.state === "output-error";
 
   useEffect(() => {
     let active = true;
     void loadApp(part.toolName, resourceUri).then((result) => {
-      if (active) setLoad(result.ok ? { status: "ready", app: result.data } : { status: "error", error: result.error });
+      if (active) setLoad(result.ok ? { status: "ready", app: result.data } : { status: "error" });
     });
     return () => {
       active = false;
@@ -136,11 +142,13 @@ export function ToolAppCard({ part, resourceUri, fallback }: { part: DynamicTool
   }, [part.toolName, resourceUri]);
 
   const appTools = load.status === "ready" ? load.app.appTools : null;
-  const { canCallTools, sendMessage } = host;
   const handlers = useMemo<MCPAppBridgeHandlers>(
     () => ({
       // Without a callTool handler the app is told it can't call tools, and hides its refresh buttons.
-      ...(canCallTools && appTools
+      ...(toolCalls && appTools ? {
+        allowedTools: appTools.filter((name) => toolCalls.allowedTools.includes(name)),
+        callTool: toolCalls.callTool,
+      } : canCallTools && appTools
         ? {
             allowedTools: appTools,
             callTool: async ({ name, arguments: args }) => {
@@ -154,16 +162,16 @@ export function ToolAppCard({ part, resourceUri, fallback }: { part: DynamicTool
         window.open(url, "_blank", "noopener,noreferrer");
         return {};
       },
-      sendMessage: (params) => {
+      sendMessage: sendMessage ? (params) => {
         const text = messageText(params);
         if (text) sendMessage(text);
         return {};
-      },
+      } : undefined,
       onSizeChange: ({ height: next }) => {
         if (typeof next === "number" && next > 0) setHeight(Math.min(Math.ceil(next), MAX_HEIGHT));
       },
     }),
-    [appTools, canCallTools, part.toolName, sendMessage],
+    [appTools, canCallTools, part.toolName, sendMessage, toolCalls],
   );
 
   const sandbox = useMemo<MCPAppSandboxConfig>(
@@ -191,9 +199,7 @@ export function ToolAppCard({ part, resourceUri, fallback }: { part: DynamicTool
           {running ? <><LoaderCircle size={14} className="animate-spin" /> {t("Running")}</> : null}
           {part.state === "output-available" ? <><CircleCheck size={14} /> {t("Done")}</> : null}
         </span>
-        <IconButton label={t("View data")} onClick={() => setShowData(true)}>
-          <Braces size={18} />
-        </IconButton>
+        {dataAction ? <IconButton label={t("View data")} onClick={() => setShowData(true)}><Braces size={18} /></IconButton> : null}
       </div>
       {load.status === "ready" ? (
         <MCPAppRenderer part={part} resource={load.app.resource} sandbox={sandbox} handlers={handlers} hostInfo={HOST_INFO} hostContext={hostContext} />
@@ -205,7 +211,7 @@ export function ToolAppCard({ part, resourceUri, fallback }: { part: DynamicTool
           ))}
         </div>
       ) : null}
-      <Dialog
+      {dataAction ? <Dialog
         open={showData}
         onOpenChange={setShowData}
         title={title}
@@ -225,7 +231,7 @@ export function ToolAppCard({ part, resourceUri, fallback }: { part: DynamicTool
             </div>
           ) : null}
         </div>
-      </Dialog>
+      </Dialog> : null}
     </div>
   );
 }

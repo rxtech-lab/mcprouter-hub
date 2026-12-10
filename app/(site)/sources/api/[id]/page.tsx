@@ -6,15 +6,19 @@ import { SnackbarProvider } from "@/components/m3/snackbar";
 import Link from "@/components/localized-link";
 import { SeoBreadcrumbs } from "@/components/seo-breadcrumbs";
 import manifest from "@/generated/manifest.json";
-import { apiDescription, censusTableRequest, curlGet, hongKongApiReferences, mcpRequestExample } from "@/lib/api-reference";
+import { apiDescription, curlGet, hongKongApiReferences, mcpRequestExample, publisherExample, publisherRequestUrl } from "@/lib/api-reference";
+import { apiRequestToolOptions, apiToolOptions, appToolOption } from "@/lib/api-tool-apps";
 import { apiDetailPath, API_KIND_LABELS, findApi, isIndexableApi, type ApiEntry } from "@/lib/apis";
-import { packageMetadataUrl } from "@/lib/catalog/ckan";
 import { getT } from "@/lib/i18n/server";
 import { localizedHref } from "@/lib/i18n/routing";
 import type { Translator } from "@/lib/i18n/translate";
 import { seoMetadata, seoOrigin } from "@/lib/seo";
 import { activeDatasets } from "@/lib/sources";
 import { DatasetItem } from "../../dataset-item";
+import { listHref } from "../../params";
+import type { RequestKind } from "./request-action";
+import { RequestPlayground } from "./request-playground";
+import { ApiToolPlayground } from "./tool-playground";
 
 type Sources = Awaited<ReturnType<typeof activeDatasets>>;
 
@@ -32,25 +36,36 @@ function referenceCopy(api: ApiEntry, sources: Sources, t: Translator) {
   return { title, description };
 }
 
-export async function generateMetadata({ params }: PageProps<"/sources/api/[id]">) {
+export async function generateMetadata({ params, searchParams }: PageProps<"/sources/api/[id]">) {
   const api = findApi((await params).id);
   if (!api) return {};
   const [sources, t] = await Promise.all([activeDatasets(api.datasets), getT()]);
   const { title, description } = referenceCopy(api, sources, t);
   const metadata = await seoMetadata(title, description, apiDetailPath(api.id));
-  return { ...metadata, robots: { index: isIndexableApi(api, new Set(sources.map(({ id }) => id))), follow: true } };
+  const { playground, tool } = await searchParams;
+  return { ...metadata, robots: { index: playground === undefined && tool === undefined && isIndexableApi(api, new Set(sources.map(({ id }) => id))), follow: true } };
 }
 
-export default async function ApiPage({ params }: PageProps<"/sources/api/[id]">) {
+export default async function ApiPage({ params, searchParams }: PageProps<"/sources/api/[id]">) {
   const { id } = await params;
   const api = findApi(id);
   if (!api) notFound();
   const t = await getT();
   const path = apiDetailPath(api.id);
-  if (api.id !== id) permanentRedirect(localizedHref(path, t.locale));
+  if (api.id !== id) {
+    const { tool, playground, operation, response } = await searchParams;
+    permanentRedirect(localizedHref(listHref(path, {
+      tool: typeof tool === "string" ? tool : undefined,
+      playground: playground === "mcp" || playground === "publisher" ? playground : undefined,
+      operation: playground === "mcp" && typeof operation === "string" ? operation : undefined,
+      response: playground === "mcp" && (response === "ui" || response === "raw") ? response : undefined,
+    }), t.locale));
+  }
 
   const sources = await activeDatasets(api.datasets);
   const { title, description } = referenceCopy(api, sources, t);
+  const toolOptions = apiToolOptions(api, t.locale);
+  const [firstTool, ...otherTools] = toolOptions;
   const services = manifest.services.filter((service) => api.services.includes(service.id));
   const reference = hongKongApiReferences[api.id];
   const exampleService = reference
@@ -58,11 +73,12 @@ export default async function ApiPage({ params }: PageProps<"/sources/api/[id]">
     : undefined;
   const mcpService = exampleService ?? services.find(({ tools }) => tools.length > 0);
   const mcpCall = exampleService ? reference?.call : undefined;
-  const publisherRequest = reference?.upstream ?? sources.filter((source) => source.isApi)
-    .map((source) => censusTableRequest(source.id, t.locale)).find(Boolean);
-  const catalogueSource = sources.find(({ id }) => id === api.datasets[0]) ?? sources[0];
-  const catalogueRequest = catalogueSource && curlGet(packageMetadataUrl(catalogueSource.id, t.locale === "zh-HK" ? "tc" : "en"));
-  const providerRequest = publisherRequest ?? catalogueRequest;
+  const requestTools = mcpService && !mcpCall ? apiRequestToolOptions(api, mcpService.id, t.locale) : [];
+  const [requestTool, ...otherRequestTools] = requestTools;
+  const publisher = publisherExample(api, sources, t.locale);
+  const providerRequest = publisher && curlGet(publisher.request);
+  const publisherUrl = publisher && publisherRequestUrl(publisher.request);
+  const signInFor = (playground: RequestKind) => listHref("/login", { next: localizedHref(listHref(path, { playground }) + "#request-examples", t.locale) });
 
   return (
     <>
@@ -76,10 +92,17 @@ export default async function ApiPage({ params }: PageProps<"/sources/api/[id]">
           <Badge>{api.status === "implemented" ? t("MCP tools available") : t("MCP support planned")}</Badge>
         </div>
         <div className="mt-5 flex flex-wrap gap-2">
-          {mcpService || providerRequest ? <ButtonLink href="#request-examples">{t("Request examples")}</ButtonLink> : null}
+          {firstTool ? <ButtonLink href={listHref(path, { tool: firstTool.id }) + "#try-api"} prefetch={false}>{t("Try live")}</ButtonLink> : null}
+          {mcpService || providerRequest ? <ButtonLink href="#request-examples" variant={firstTool ? "outlined" : "filled"}>{t("Request examples")}</ButtonLink> : null}
           <ButtonLink href={api.docs} variant="outlined" target="_blank" rel="noreferrer">{t("Publisher documentation")}</ButtonLink>
         </div>
       </header>
+
+      {firstTool ? (
+        <SnackbarProvider>
+          <ApiToolPlayground key={api.id} apiId={api.id} tools={[firstTool, ...otherTools]} />
+        </SnackbarProvider>
+      ) : null}
 
       {mcpService || providerRequest ? (
         <section id="request-examples" className="mt-8 scroll-mt-24" aria-labelledby="request-examples-title">
@@ -93,23 +116,35 @@ export default async function ApiPage({ params }: PageProps<"/sources/api/[id]">
                     {t.rich("Set {variable} to an API key with access to this service.", { variable: <code className="break-all font-mono">MCPROUTER_API_KEY</code> })}
                   </p>
                   <div className="mt-3">
-                    <CodeBlock code={mcpRequestExample(seoOrigin(), mcpService.id, mcpCall)} label={mcpCall ? "tools/call" : "tools/list"} what={t("Copied")} wrap />
+                    <CodeBlock code={mcpRequestExample(seoOrigin(), mcpService.id, mcpCall)} label={mcpCall ? "tools/call" : "tools/list"} what={t("Copied")} language="curl" wrap />
                   </div>
-                  <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2 type-label-large text-primary">
+                  <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 type-label-large text-primary">
+                    {mcpCall ? <RequestPlayground apiId={api.id} signIn={signInFor("mcp")}
+                      request={{ kind: "mcp", tool: mcpCall.name, args: mcpCall.arguments, appTools: toolOptions }} /> : requestTool ? (
+                        <RequestPlayground apiId={api.id} signIn={signInFor("mcp")} request={{ kind: "service", serviceId: mcpService.id,
+                          choices: [requestTool, ...otherRequestTools], appTools: requestTools.filter(appToolOption) }} />
+                      ) : null}
                     <Link className="hover:underline" href="/keys">{t("Get an API key")}</Link>
                     <Link className="hover:underline" href="/guides">{t("Setup guides")}</Link>
                   </div>
                 </div>
               ) : null}
-              {providerRequest ? (
+              {providerRequest && publisher && publisherUrl ? (
                 <div className="min-w-0 rounded-xl border border-outline-variant p-4 md:p-5">
-                  <h3 className="type-title-medium">{publisherRequest ? t("Direct from the publisher") : t("Find the publisher's resources")}</h3>
+                  <h3 className="type-title-medium">{publisher.fromPublisher ? t("Direct from the publisher") : t("Find the publisher's resources")}</h3>
                   <p className="mt-2 type-body-medium text-on-surface-variant">
-                    {publisherRequest ? t("Send the request to {provider}.", { provider: api.provider }) :
+                    {publisher.fromPublisher ? t("Send the request to {provider}.", { provider: api.provider }) :
                       t.rich("Query the DATA.GOV.HK catalogue. {field} contains the provider's endpoints or download links.", { field: <code className="break-all font-mono">result.resources</code> })}
                   </p>
                   <div className="mt-3">
-                    <CodeBlock code={providerRequest} label="cURL" what={t("Copied")} wrap />
+                    <CodeBlock code={providerRequest} label="cURL" what={t("Copied")} language="curl" wrap />
+                  </div>
+                  <div className="mt-3">
+                    <RequestPlayground apiId={api.id} signIn={signInFor("publisher")} request={{
+                      kind: "publisher",
+                      endpoint: publisher.fromPublisher ? publisherUrl.origin + publisherUrl.pathname : publisherUrl.href,
+                      query: publisher.fromPublisher ? Object.fromEntries(publisherUrl.searchParams) : {},
+                    }} />
                   </div>
                 </div>
               ) : null}

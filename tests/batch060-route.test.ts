@@ -30,12 +30,14 @@ afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); setCacheForTesting(
 it("lists all ten batch060 tools on the service route", async () => {
   const listed = await rpc("tools/list", {});
   expect(listed.result.tools.map((t: { name: string }) => t.name)).toEqual(batch060.map((c) => c.tool));
+  for (const tool of listed.result.tools) expect(tool._meta.ui.resourceUri).toBe(`ui://mcprouter/${service.id}`);
 });
 it.each(batch060)("calls $api over MCP and reports validation/provider errors", async (c) => {
   fetchMock.mockResolvedValueOnce(Response.json(fixture060(c.table)));
   const called = await rpc("tools/call", { name: c.tool, arguments: { limit: 1 } });
   expect(called.error).toBeUndefined(); expect(called.result.isError).toBeFalsy();
   expect(JSON.parse(called.result.content[0].text).data).toMatchObject({ table: c.table, returned: 1 });
+  expect(called.result.structuredContent).toMatchObject({ tool: c.tool, data: { table: c.table, returned: 1 } });
   const invalid = await rpc("tools/call", { name: c.tool, arguments: { limit: 101 } });
   expect(invalid.result?.isError === true || invalid.error !== undefined).toBe(true);
   expect(fetchMock).toHaveBeenCalledTimes(1);

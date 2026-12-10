@@ -30,6 +30,7 @@ type CallToolResult = {
 type HostContext = {
   theme?: "light" | "dark";
   locale?: string;
+  canSendMessage?: boolean;
   styles?: { variables?: Record<string, string> };
   toolInfo?: { id?: string | number; tool?: { name?: string } };
   [key: string]: unknown;
@@ -160,10 +161,8 @@ function reportSize() {
 // ---------------------------------------------------------------- results
 
 function resultText(result: CallToolResult) {
-  return (result.content ?? [])
-    .filter((part) => part?.type === "text")
-    .map((part) => part.text ?? "")
-    .join("\n");
+  const blocks = result.content?.filter((part) => part?.type === "text") ?? [];
+  return blocks.map(({ text }) => text ?? "").join("\n");
 }
 
 /** A CallToolResult as `{ tool, input, data, meta }`, or `{ error }`. */
@@ -203,10 +202,11 @@ export const app = {
   get canCallTools() {
     return Boolean(state.hostCapabilities.serverTools);
   },
+  get canSendMessage() { return state.hostContext.canSendMessage !== false; },
   /** The language of the result: the tool's `lang` input, else the host locale. */
   get lang(): Lang {
     const lang = state.input?.lang;
-    if (lang === "tc" || lang === "sc") return lang;
+    if (lang === "en" || lang === "tc" || lang === "sc") return lang;
     const locale = String(state.hostContext.locale ?? "");
     if (/^zh/i.test(locale)) return /hans|cn|sg/i.test(locale) ? "sc" : "tc";
     return "en";
@@ -514,7 +514,7 @@ export const ui = {
   },
   /** Asks a follow-up question in the chat. */
   askButton(label: string, question: string) {
-    return button(label, () => void app.sendMessage(question), { icon: "ask", variant: "text", title: question });
+    return app.canSendMessage ? button(label, () => void app.sendMessage(question), { icon: "ask", variant: "text", title: question }) : null;
   },
   mapButton(lat: unknown, lon: unknown, label = "Map") {
     if (typeof lat !== "number" || typeof lon !== "number" || !isFinite(lat) || !isFinite(lon)) return null;

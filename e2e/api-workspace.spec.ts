@@ -88,3 +88,32 @@ test("unimplemented APIs keep their details without a chat composer", async ({ p
   await expect(dialog).toBeVisible();
   await expect(dialog.getByRole("textbox", { name: "Message" })).toHaveCount(0);
 });
+
+test("API detail opens a native tool dialog scoped to its data source", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/en/sources/api/API-0014?ref=catalogue");
+  const playground = page.getByRole("region", { name: "Try this API" });
+  const dialog = page.getByRole("dialog", { name: "Run tool" });
+  await playground.getByRole("button", { name: "Run tool" }).click();
+  await expect(page).toHaveURL(/ref=catalogue&tool=mtr_next_train$/);
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByRole("textbox", { name: /^line\b/ })).toHaveValue("TML");
+  await expect(dialog.getByRole("textbox", { name: /^sta\b/ })).toHaveValue("HUH");
+  expect(await dialog.evaluate((element) => element.scrollWidth <= window.innerWidth)).toBe(true);
+  await page.keyboard.press("Escape");
+  await expect(dialog).toHaveCount(0);
+  await expect(page).toHaveURL(/API-0014\?ref=catalogue$/);
+
+  await page.goto("/en/sources/api/API-0004?tool=citybus_routes");
+  await expect(dialog.getByRole("combobox", { name: "Tool", exact: true })).toHaveValue("citybus_routes");
+  await dialog.getByRole("combobox", { name: "Tool", exact: true }).selectOption("citybus_eta");
+  await expect(page).toHaveURL(/tool=citybus_eta$/);
+  await expect(dialog.getByRole("textbox", { name: /^stopId\b/ })).toHaveValue("001027");
+  await expect(dialog.locator('option[value="kmb_route_eta"]')).toHaveCount(0);
+});
+
+test("API detail keeps the reference when no app is available", async ({ page }) => {
+  await page.goto("/en/sources/api/API-1541");
+  await expect(page.getByRole("region", { name: "Try this API" })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Request examples" })).toBeVisible();
+});

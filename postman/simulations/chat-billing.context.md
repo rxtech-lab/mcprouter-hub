@@ -27,4 +27,10 @@ rx-subscription `/api/v1/usage` implementation, with deliberately small allowanc
   premium charges during chat, independent point wallets, zero-limit Pay as you go,
   exhaustion and a 503 outage. No direct balance
   endpoint was called. This does not establish live user billing or deployment.
+- On 2026-12-11 an isolated Chrome run tested both request examples for the
+  Hong Kong Observatory Weather API. The subscription member received one
+  usage write for each signed-in run, including a publisher 503, and returned
+  402 after the allowance and overage credit were used. The denied run did not
+  reach the local publisher fixture. A signed-out run used the shared daily
+  allowance, and the next run stopped before any publisher or billing request.
 <!-- end:observations -->

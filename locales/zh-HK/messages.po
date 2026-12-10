@@ -198,7 +198,7 @@ msgstr "目前計劃將維持至續期。現在透過 Stripe 儲存付款方式�
 msgid "Review prorated charges and confirm your change securely with Stripe. Opening the review does not change your plan. Access updates after Stripe confirms the change."
 msgstr "前往 Stripe 安全地檢視按比例計算的費用並確認變更。開啟檢視頁面不會更改計劃。Stripe 確認變更後，使用權限才會更新。"
 
-#: app/(site)/(dashboard)/billing/plan-change-dialog.tsx app/(site)/(dashboard)/keys/keys-view.tsx app/(site)/(dashboard)/settings/settings-view.tsx app/(site)/(dashboard)/tasks/task-form.tsx app/(site)/(dashboard)/tasks/task-operation.tsx app/(site)/(dashboard)/tracker/dataset-table.tsx app/(site)/(dashboard)/tracker/datasets/filters-button.tsx app/(site)/oauth/authorize/decision-buttons.tsx app/(site)/telegram/link/link-buttons.tsx app/(site)/whatsapp/link/link-buttons.tsx components/agent/user-input.tsx components/m3/dialog.tsx components/services-dialog.tsx components/tool-mode-dialog.tsx
+#: app/(site)/(dashboard)/billing/plan-change-dialog.tsx app/(site)/(dashboard)/keys/keys-view.tsx app/(site)/(dashboard)/settings/settings-view.tsx app/(site)/(dashboard)/tasks/task-form.tsx app/(site)/(dashboard)/tasks/task-operation.tsx app/(site)/(dashboard)/tracker/dataset-table.tsx app/(site)/(dashboard)/tracker/datasets/filters-button.tsx app/(site)/oauth/authorize/decision-buttons.tsx app/(site)/sources/api/[id]/tool-playground.tsx app/(site)/telegram/link/link-buttons.tsx app/(site)/whatsapp/link/link-buttons.tsx components/agent/user-input.tsx components/m3/dialog.tsx components/services-dialog.tsx components/tool-mode-dialog.tsx
 msgid "Cancel"
 msgstr "取消"
 
@@ -210,7 +210,7 @@ msgstr "正在開啟計劃檢視頁面…"
 msgid "Redirecting to plan review"
 msgstr "正在轉至計劃檢視頁面"
 
-#: app/(site)/(dashboard)/billing/plan-change-dialog.tsx lib/action-result.ts
+#: app/(site)/(dashboard)/billing/plan-change-dialog.tsx app/(site)/sources/api/[id]/request-action.ts app/(site)/sources/api/[id]/request-playground.tsx app/(site)/sources/api/[id]/tool-result.tsx lib/action-result.ts
 msgid "Something went wrong. Please try again."
 msgstr "發生錯誤，請再試一次。"
 
@@ -531,7 +531,7 @@ msgstr "建立金鑰"
 msgid "Sign-in method"
 msgstr "登入方式"
 
-#: app/(site)/(dashboard)/keys/apps/apps-view.tsx app/(site)/guides/[client]/page.tsx app/(site)/login/page.tsx components/site-header.tsx
+#: app/(site)/(dashboard)/keys/apps/apps-view.tsx app/(site)/guides/[client]/page.tsx app/(site)/login/page.tsx app/(site)/sources/api/[id]/request-playground.tsx app/(site)/sources/api/[id]/tool-result.tsx components/site-header.tsx
 msgid "Sign in"
 msgstr "登入"
 
@@ -917,7 +917,7 @@ msgid "{count} tool"
 msgid_plural "{count} tools"
 msgstr[0] "{count} 個工具"
 
-#: app/(site)/(dashboard)/services/services-view.tsx app/(site)/(dashboard)/tracker/dataset-table.tsx app/(site)/sources/apis/api-dialog.tsx components/agent/hero-chat.tsx components/agent/map.tsx components/client-setup-dialog.tsx components/site-search.tsx components/task-error-details.tsx
+#: app/(site)/(dashboard)/services/services-view.tsx app/(site)/(dashboard)/tracker/dataset-table.tsx app/(site)/sources/api/[id]/request-playground.tsx app/(site)/sources/apis/api-dialog.tsx components/agent/hero-chat.tsx components/agent/map.tsx components/client-setup-dialog.tsx components/site-search.tsx components/task-error-details.tsx
 msgid "Close"
 msgstr "關閉"
 
@@ -1318,7 +1318,7 @@ msgstr "檢視所有任務"
 msgid "Create your first task"
 msgstr "建立首個任務"
 
-#: app/(site)/(dashboard)/tasks/task-display.tsx components/agent/chat-panel.tsx components/agent/tool-app.tsx
+#: app/(site)/(dashboard)/tasks/task-display.tsx app/(site)/sources/api/[id]/tool-result.tsx components/agent/chat-panel.tsx components/agent/tool-app.tsx
 msgid "Running"
 msgstr "執行中"
 
@@ -2313,8 +2313,8 @@ msgid "Results come from upstream providers and may be cached. Check timestamps 
 msgstr "結果來自上游提供者，可能使用快取。請查看傳回數據中的時間戳。MCPRouter 是 RxLab 提供的獨立服務。"
 
 #: app/(site)/sources/[service]/page.tsx
-msgid "What your assistant can call through this service."
-msgstr "你的 AI 助手可透過此服務調用的工具。"
+msgid "Select a tool to test its request."
+msgstr "選擇工具以測試請求。"
 
 #: app/(site)/sources/[service]/page.tsx app/(site)/sources/api/[id]/page.tsx app/(site)/sources/apis/hong-kong/page.tsx app/(site)/sources/sources-header.tsx
 msgid "APIs"
@@ -2361,6 +2361,10 @@ msgid "MCP support planned"
 msgstr "計劃支援 MCP"
 
 #: app/(site)/sources/api/[id]/page.tsx
+msgid "Try live"
+msgstr "即時試用"
+
+#: app/(site)/sources/api/[id]/page.tsx
 msgid "Request examples"
 msgstr "請求範例"
 
@@ -2376,7 +2380,7 @@ msgstr "透過 MCPRouter 呼叫"
 msgid "Set {variable} to an API key with access to this service."
 msgstr "將 {variable} 設為可存取此服務的 API 金鑰。"
 
-#: app/(site)/sources/api/[id]/page.tsx components/m3/copy-button.tsx components/setup-steps.tsx
+#: app/(site)/sources/api/[id]/page.tsx app/(site)/sources/api/[id]/request-playground.tsx components/m3/copy-button.tsx components/setup-steps.tsx
 msgid "Copied"
 msgstr "已複製"
 
@@ -2399,6 +2403,142 @@ msgstr "查詢 DATA.GOV.HK 數據目錄。{field} 包含發布者的 API 端點�
 #: app/(site)/sources/api/[id]/page.tsx
 msgid "MCP services"
 msgstr "MCP 服務"
+
+#: app/(site)/sources/api/[id]/request-action.ts
+msgid "Enter a valid JSON object with up to 16,384 characters."
+msgstr "請輸入有效的 JSON 物件，長度不得超過 16,384 個字元。"
+
+#: app/(site)/sources/api/[id]/request-action.ts
+msgid "Use the action shown in the request example."
+msgstr "請使用請求範例中的 action 值。"
+
+#: app/(site)/sources/api/[id]/request-action.ts app/(site)/sources/api/[id]/tool-action.ts
+msgid "Enable this tool in your MCP settings to run this request."
+msgstr "請先在 MCP 設定中啟用此工具，再執行請求。"
+
+#: app/(site)/sources/api/[id]/request-action.ts
+msgid "Use the query parameters shown in the request example."
+msgstr "請使用請求範例中的查詢參數。"
+
+#: app/(site)/sources/api/[id]/request-action.ts
+msgid "Sign in to run this request."
+msgstr "登入後即可執行此請求。"
+
+#: app/(site)/sources/api/[id]/request-action.ts app/(site)/sources/api/[id]/tool-action.ts
+msgid "You've used today's free requests. Sign in to continue."
+msgstr "今天的免費請求額度已用完。請登入以繼續。"
+
+#: app/(site)/sources/api/[id]/request-playground.tsx
+msgid "Response body"
+msgstr "回應內容"
+
+#: app/(site)/sources/api/[id]/request-playground.tsx
+msgid "The response has no body."
+msgstr "回應沒有內容。"
+
+#: app/(site)/sources/api/[id]/request-playground.tsx
+msgid "Showing the beginning of the response."
+msgstr "目前顯示回應的開頭。"
+
+#: app/(site)/sources/api/[id]/request-playground.tsx
+msgid "Response"
+msgstr "回應"
+
+#: app/(site)/sources/api/[id]/request-playground.tsx
+msgid "Tool UI"
+msgstr "工具介面"
+
+#: app/(site)/sources/api/[id]/request-playground.tsx
+msgid "Raw response"
+msgstr "原始回應"
+
+#: app/(site)/sources/api/[id]/request-playground.tsx
+msgid "Tool UI unavailable"
+msgstr "工具介面暫時無法使用"
+
+#: app/(site)/sources/api/[id]/request-playground.tsx
+msgid "Sending request…"
+msgstr "正在傳送請求…"
+
+#: app/(site)/sources/api/[id]/request-playground.tsx
+msgid "The publisher returned HTTP {status}."
+msgstr "發布者傳回 HTTP {status}。"
+
+#: app/(site)/sources/api/[id]/request-playground.tsx
+msgid "Response received."
+msgstr "已收到回應。"
+
+#: app/(site)/sources/api/[id]/request-playground.tsx app/(site)/sources/api/[id]/tool-playground.tsx
+msgid "Each run uses one request from your plan or daily free allowance."
+msgstr "每次執行會用去一次方案請求額度或每日免費請求額度。"
+
+#: app/(site)/sources/api/[id]/request-playground.tsx
+msgid "Operation"
+msgstr "操作"
+
+#: app/(site)/sources/api/[id]/request-playground.tsx app/(site)/sources/api/[id]/tool-playground.tsx
+msgid "Tool"
+msgstr "工具"
+
+#: app/(site)/sources/api/[id]/request-playground.tsx
+msgid "Arguments (JSON)"
+msgstr "參數（JSON）"
+
+#: app/(site)/sources/api/[id]/request-playground.tsx
+msgid "Free requests remaining today: {count}"
+msgstr "今日剩餘免費請求次數：{count}"
+
+#: app/(site)/sources/api/[id]/request-playground.tsx
+msgid "Run request"
+msgstr "執行請求"
+
+#: app/(site)/sources/api/[id]/request-playground.tsx
+msgid "Edit request"
+msgstr "編輯請求"
+
+#: app/(site)/sources/api/[id]/request-playground.tsx
+msgid "Test request"
+msgstr "測試請求"
+
+#: app/(site)/sources/api/[id]/tool-action.ts
+msgid "Sign in to run this tool."
+msgstr "登入後即可執行此工具。"
+
+#: app/(site)/sources/api/[id]/tool-fields.tsx
+msgid "Select a value"
+msgstr "請選擇"
+
+#: app/(site)/sources/api/[id]/tool-fields.tsx
+msgid "Default"
+msgstr "預設"
+
+#: app/(site)/sources/api/[id]/tool-fields.tsx
+msgid "Yes"
+msgstr "是"
+
+#: app/(site)/sources/api/[id]/tool-fields.tsx
+msgid "No"
+msgstr "否"
+
+#: app/(site)/sources/api/[id]/tool-playground.tsx
+msgid "Run tool"
+msgstr "執行工具"
+
+#: app/(site)/sources/api/[id]/tool-playground.tsx
+msgid "Try this API"
+msgstr "試用此 API"
+
+#: app/(site)/sources/api/[id]/tool-playground.tsx
+msgid "Run a tool to see live results here."
+msgstr "執行工具後，可在這裡查看即時結果。"
+
+#: app/(site)/sources/api/[id]/tool-result.tsx lib/action-result.ts
+msgid "That item no longer exists."
+msgstr "該項目已不存在。"
+
+#: app/(site)/sources/api/[id]/tool-result.tsx components/agent/chat-panel.tsx components/agent/tool-app.tsx
+msgid "Result"
+msgstr "結果"
 
 #: app/(site)/sources/apis/api-dialog.tsx
 msgid "Minimize"
@@ -2844,10 +2984,6 @@ msgstr "找到 {count} 個"
 msgid "Input"
 msgstr "輸入"
 
-#: components/agent/chat-panel.tsx components/agent/tool-app.tsx
-msgid "Result"
-msgstr "結果"
-
 #: components/agent/chat-panel.tsx
 msgid "Running {tool}"
 msgstr "正在執行 {tool}"
@@ -3292,10 +3428,6 @@ msgstr "工作階段已過期，請重新登入。"
 #: lib/action-result.ts
 msgid "You don't have permission to do that."
 msgstr "你沒有執行此操作的權限。"
-
-#: lib/action-result.ts
-msgid "That item no longer exists."
-msgstr "該項目已不存在。"
 
 #: lib/agent/dashboard-tools.ts
 msgid "Dashboard tour"
