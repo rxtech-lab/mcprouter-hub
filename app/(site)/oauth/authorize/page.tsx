@@ -11,6 +11,7 @@ import { siteUrl } from "@/lib/site";
 import { decideAuthorization } from "./actions";
 import { DecisionButtons } from "./decision-buttons";
 import { ServicesField } from "./services-field";
+import { ToolModeChoice } from "./tool-mode-choice";
 import { AUTHORIZE_PARAMS } from "./params";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -98,6 +99,8 @@ export default async function AuthorizePage({ searchParams }: PageProps<"/oauth/
 
       <form action={decideAuthorization} className="mt-6 flex flex-col gap-8">
         {service ? null : <ServicesField />}
+        {/* Matches each endpoint's default: search tools on the all-services endpoint, every tool on a single-service one. */}
+        <ToolModeChoice initial={service ? "all" : "search"} />
         {AUTHORIZE_PARAMS.map((name) => {
           const value = params[name];
           return typeof value === "string" ? <input key={name} type="hidden" name={name} value={value} /> : null;

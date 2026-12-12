@@ -1,6 +1,7 @@
 import { migrate } from "drizzle-orm/libsql/migrator";
 import { beforeAll, describe, expect, it } from "vitest";
 import { db } from "@/db";
+import type { ToolMode } from "@/db/schema";
 import {
   ACCESS_TOKEN_PREFIX,
   approveAuthorization,
@@ -28,7 +29,7 @@ beforeAll(async () => {
   await migrate(db, { migrationsFolder: "db/migrations" });
 });
 
-async function authorize(userId: string, resource?: string, scopes?: string[]) {
+async function authorize(userId: string, resource?: string, scopes?: string[], toolMode: ToolMode | null = null) {
   const client = await registerClient({ client_name: "Test agent", redirect_uris: [redirectUri] });
   const verifier = secret();
   const check = await checkAuthorizationRequest(
@@ -44,7 +45,7 @@ async function authorize(userId: string, resource?: string, scopes?: string[]) {
     origin,
   );
   if (!check.ok) throw new Error(check.message);
-  const code = await approveAuthorization(userId, check.request, scopes);
+  const code = await approveAuthorization(userId, check.request, scopes, toolMode);
   return { client, verifier, code };
 }
 
@@ -127,6 +128,15 @@ describe("OAuth for MCP", () => {
     expect(await authenticateAccessToken(tokens.access_token, "/api/mcp/streamable")).toMatchObject({ service: null, scopes: ["kmb", "mtr"] });
     const auth = await verifyMcpToken(new Request(`${origin}/api/mcp/streamable`), tokens.access_token);
     expect(auth?.extra).toMatchObject({ scopes: ["kmb", "mtr"] });
+  });
+
+  it("keeps the tool mode picked on the consent page", async () => {
+    const { client, verifier, code } = await authorize("erin", undefined, [], "search");
+    const tokens = await exchangeCode({ code, clientId: client.client_id, redirectUri, verifier, resource: null, origin });
+    expect(await authenticateAccessToken(tokens.access_token, "/api/mcp/streamable")).toMatchObject({ toolMode: "search" });
+    const auth = await verifyMcpToken(new Request(`${origin}/api/mcp/streamable?tools=all`), tokens.access_token);
+    // The grant's choice wins over ?tools= in the URL.
+    expect(auth?.extra).toMatchObject({ toolMode: "search" });
   });
 
   it("rotates refresh tokens and revokes the grant on reuse", async () => {

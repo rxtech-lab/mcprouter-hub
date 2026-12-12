@@ -242,8 +242,8 @@ export function clientRedirect(redirectUri: string, values: Record<string, strin
 }
 
 /** Records the user's approval and returns a one-time authorization code. */
-/** `scopes` limits the client to some services; empty means every service. */
-export async function approveAuthorization(userId: string, request: AuthorizationRequest, scopes: string[] = [], now = new Date()) {
+/** `scopes` limits the client to some services; empty means every service. `toolMode` null leaves tool listing to the endpoint's default. */
+export async function approveAuthorization(userId: string, request: AuthorizationRequest, scopes: string[] = [], toolMode: ToolMode | null = null, now = new Date()) {
   const grantId = crypto.randomUUID();
   const code = secret();
   await db.insert(oauthGrants).values({
@@ -254,6 +254,7 @@ export async function approveAuthorization(userId: string, request: Authorizatio
     service: request.resource.service,
     // A single-service endpoint is already limited to its service.
     scopes: request.resource.service ? [] : scopes,
+    toolMode,
     scope: OAUTH_SCOPE,
     expiresAt: new Date(now.getTime() + GRANT_SECONDS * 1000),
     createdAt: now,
