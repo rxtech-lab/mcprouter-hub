@@ -1,6 +1,8 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { z } from "zod";
+import { TOOL_MODES } from "@/db/schema";
 import { requireActionUser } from "@/lib/auth";
 import { getT } from "@/lib/i18n/server";
 import { approveAuthorization, checkAuthorizationRequest, clientRedirect } from "@/lib/mcp/oauth";
@@ -24,6 +26,8 @@ export async function decideAuthorization(formData: FormData) {
     redirect(clientRedirect(request.redirectUri, { error: "access_denied", error_description: "Access was declined." }, request.state, origin));
   }
   const scopes = serviceScopesSchema(await getT()).parse(formData.getAll("services").map(String));
-  const code = await approveAuthorization(user.id, request, scopes);
+  // Saved on the grant, so tools/list follows the choice: search mode lists only search_tools, read_tool and use_tool.
+  const toolMode = z.enum(TOOL_MODES).nullable().catch(null).parse(formData.get("tool-mode"));
+  const code = await approveAuthorization(user.id, request, scopes, toolMode);
   redirect(clientRedirect(request.redirectUri, { code }, request.state, origin));
 }
