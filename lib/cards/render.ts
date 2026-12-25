@@ -1,11 +1,10 @@
 import "server-only";
-import satori from "satori";
-import sharp from "sharp";
+import { drawSvg, rasterize } from "@/lib/cards/renderer";
 import type { Card, CardBlock, CardRow, Chip, Tone } from "@/mcp/apps/card";
 
 /**
  * Draws a `Card` as an SVG with satori (text becomes glyph outlines, so no
- * system fonts are needed), then rasterises it with sharp: Telegram and
+ * system fonts are needed), then rasterises it: Telegram and
  * WhatsApp only take PNG or JPEG pictures.
  */
 
@@ -191,11 +190,11 @@ export async function renderCardSvg(card: Card, fetcher: typeof fetch = fetch) {
   const chars = characters(tree) + ELLIPSIS;
   const families = /\p{Script=Han}/u.test(chars) ? [FONT_FAMILY, FALLBACK_FONT_FAMILY] : [FONT_FAMILY];
   const fonts = await Promise.all(families.flatMap((family) => ([400, 700] as const).map((weight) => loadFont(family, weight, chars, fetcher))));
-  return satori(tree as unknown as Parameters<typeof satori>[0], { width: WIDTH, fonts });
+  return drawSvg(tree as unknown as Parameters<typeof drawSvg>[0], { width: WIDTH, fonts });
 }
 
 /** The card as a PNG, twice the layout size so it stays sharp on phones. */
 export async function renderCardPng(card: Card, fetcher: typeof fetch = fetch) {
   const svg = await renderCardSvg(card, fetcher);
-  return sharp(Buffer.from(svg), { density: 72 * SCALE }).png().toBuffer();
+  return rasterize(svg, SCALE);
 }

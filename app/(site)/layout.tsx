@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { PublicSettings } from "@/components/agent/public-settings";
 import { Analytics } from "@/components/analytics";
 import { Roboto_Flex, Roboto_Mono } from "next/font/google";
 import { I18nProvider } from "@/lib/i18n/client";
@@ -28,6 +29,10 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const locale = await getLocale();
+  // Worker bindings become available at request time. Only public Mapbox tokens may reach the browser.
+  const env = (name: string) => process.env[name];
+  const mapboxToken = [env("NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN"), env("MAPBOX_API_KEY")].find(token => token?.startsWith("pk.")) ?? "";
+  const sandboxUrl = env("NEXT_PUBLIC_MCP_APP_SANDBOX_URL") || "/mcp-app-sandbox";
   return (
     <html lang={locale} className={`${roboto.variable} ${robotoMono.variable} h-full antialiased`}>
       <body className="min-h-full">
@@ -39,7 +44,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         }} />
         <Suspense fallback={null}><Analytics /></Suspense>
         <I18nProvider locale={locale} messages={getMessages(locale)}>
-          {children}
+          <PublicSettings value={{ mapboxToken, sandboxUrl }}>{children}</PublicSettings>
         </I18nProvider>
       </body>
     </html>

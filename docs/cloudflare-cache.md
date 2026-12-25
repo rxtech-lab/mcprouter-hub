@@ -2,7 +2,7 @@
 
 The production allowlist covers /sources and /sources/apis, unprefixed or prefixed by /en, /zh-CN or /zh-HK. The default language is English. Only HTTPS GET on mcprouter.app is eligible. The API catalogue accepts api, page, status, category and kind within a 512-character raw query. Keep the full hostname, path and query in the default Cloudflare cache key.
 
-The normal application renders signed-in sessions, negotiated locales and client navigation. A separate Next.js root layout renders an anonymous catalogue with locale, view and raw query encoded in the ISR path. It uses the same components and metadata and revalidates after 300 seconds. The proxy fetches that HTML without client headers. Only a completed public 200 HTML response without Set-Cookie or a private, no-cache or no-store directive can receive the five-minute Cloudflare policy. Errors fall back to the ordinary dynamic page. Vercel shared caching is disabled on the outer response.
+The normal application renders signed-in sessions, negotiated locales and client navigation. A separate Next.js root layout renders an anonymous catalogue with locale, view and raw query encoded in the ISR path. It uses the same components and metadata and revalidates after 300 seconds. The proxy fetches that HTML without client headers. Only a completed public 200 HTML response without Set-Cookie or a private, no-cache or no-store directive can receive the five-minute Cloudflare policy. Errors fall back to the ordinary dynamic page. Browsers must revalidate the outer response.
 
 ## Rollout and rollback
 

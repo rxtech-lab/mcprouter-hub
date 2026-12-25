@@ -32,7 +32,7 @@ describe("public crawler caching", () => {
     expect(authProxy).not.toHaveBeenCalled();
     expect(response?.headers.get("set-cookie")).toBeNull();
     expect(response?.headers.get("Cloudflare-CDN-Cache-Control")).toBe(PUBLIC_CACHE_CONTROL);
-    expect(response?.headers.get("Vercel-CDN-Cache-Control")).toBe("no-store");
+    expect(response?.headers.get("Cache-Control")).toBe("public, max-age=0, must-revalidate");
   });
 
   it.each(PUBLIC_CACHE_EXCLUDED_HEADERS)("bypasses cache when %s is present, even empty", async (name) => {
@@ -112,13 +112,13 @@ describe("public crawler caching", () => {
     expect((await proxy(request("/sources", {}, method), event))?.headers.get("Cloudflare-CDN-Cache-Control")).toBe("no-store");
   });
 
-  it.each(["http://mcprouter.app/sources", "https://preview.vercel.app/sources", "https://www.mcprouter.app/sources"])("does not cache another scheme or host: %s", (url) => {
+  it.each(["http://mcprouter.app/sources", "https://preview.workers.dev/sources", "https://www.mcprouter.app/sources"])("does not cache another scheme or host: %s", (url) => {
     expect(isPublicCacheRequest(new NextRequest(url))).toBe(false);
   });
 
   it("uses the incoming public Host rather than Next's listen address", () => {
     expect(isPublicCacheRequest(new NextRequest("https://127.0.0.1:3217/sources", { headers: { host: "mcprouter.app" } }))).toBe(true);
-    expect(isPublicCacheRequest(request("/sources", { host: "preview.vercel.app" }))).toBe(false);
+    expect(isPublicCacheRequest(request("/sources", { host: "preview.workers.dev" }))).toBe(false);
   });
 
   it.each([undefined, "false"])("defaults to no-store before explicit activation (%s)", async (flag) => {

@@ -61,7 +61,7 @@ export async function executeTaskRun(task: typeof scheduledTasks.$inferSelect, r
       .where(and(eq(scheduledTasks.id, task.id), eq(scheduledTasks.leaseId, runId))))
       .catch(() => { console.error("[tasks] Could not renew task lease"); });
   }, 60_000);
-  leaseTimer.unref();
+  leaseTimer.unref?.();
   try {
     const message = { id: `input-${runId}`, role: "user" as const, parts: [{ type: "text" as const, text: task.prompt }] };
     await ensureChat(task.userId, chatId, message);

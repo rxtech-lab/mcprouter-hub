@@ -1,5 +1,5 @@
 import { recordTaskMcpUsage } from "@/lib/tasks/usage";
-import { waitUntil } from "@vercel/functions";
+import { after } from "next/server";
 import { ZodError } from "zod";
 import { incrementCallCount } from "@/lib/api-keys";
 import { billingConfig, mcpUsageItem } from "@/lib/billing/config";
@@ -30,7 +30,10 @@ const defaultDependencies: Dependencies = {
   increment: incrementCallCount,
   log: logToolCall,
   billingEnabled: billingConfig.enabled,
-  defer: (promise) => waitUntil(promise),
+  defer(promise) {
+    // Direct CLI calls have no Next.js request scope. Their promises are already running.
+    if (process.env.NEXT_RUNTIME) after(promise);
+  },
 };
 
 function text(value: string, isError = false): McpToolResponse {

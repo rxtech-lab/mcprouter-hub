@@ -9,7 +9,8 @@ import { localizedHref } from "@/lib/i18n/routing";
 import { MCP_CLIENTS } from "@/lib/mcp-clients";
 import { seoOrigin } from "@/lib/seo";
 
-export const revalidate = 3600;
+// Workers Builds has no production database credentials. Read the live catalogue at request time.
+export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const sources = await db.select({ id: datasets.id, organization: datasets.organization }).from(datasets)
