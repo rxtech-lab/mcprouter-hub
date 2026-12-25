@@ -11,5 +11,15 @@
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
   "images": { "binding": "IMAGES" },
   "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "mcprouter-hub" }],
+  // PR builds use wrangler preview. Never copy production data, secrets, or the scheduler.
+  "previews": {
+    "images": { "binding": "IMAGES" },
+    "vars": {
+      "TURSO_DATABASE_URL": "https://preview.invalid",
+      "DEV_BYPASS_AUTH": "false",
+      "BILLING_ENABLED": "false",
+      "FREE_CHAT_DAILY_LIMIT": "0"
+    }
+  },
   "triggers": { "crons": ["* * * * *"] }
 }
