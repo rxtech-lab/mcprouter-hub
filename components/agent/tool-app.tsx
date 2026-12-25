@@ -1,5 +1,7 @@
 "use client";
 
+import { usePublicSettings } from "./public-settings";
+
 import { experimental_MCPAppRenderer as MCPAppRenderer, type MCPAppBridgeHandlers, type MCPAppSandboxConfig } from "@ai-sdk/react";
 import type { DynamicToolUIPart } from "ai";
 import { Braces, CircleCheck, LayoutGrid, LoaderCircle } from "lucide-react";
@@ -18,7 +20,6 @@ import type { ToolApp } from "@/lib/agent/mcp-apps";
  * the chat and, for members, call its service's tools (e.g. to refresh).
  */
 
-const SANDBOX_URL = process.env.NEXT_PUBLIC_MCP_APP_SANDBOX_URL || "/mcp-app-sandbox";
 const HOST_INFO = { name: "mcprouter", version: "1.0.0" };
 const MAX_HEIGHT = 1600;
 
@@ -123,6 +124,7 @@ export function ToolAppCard({ part, resourceUri, fallback, toolCalls, dataAction
   part: DynamicToolUIPart; resourceUri: string; fallback: ReactNode; toolCalls?: ToolAppCalls; dataAction?: boolean;
 }) {
   const t = useT();
+  const { sandboxUrl } = usePublicSettings();
   const { canCallTools, sendMessage } = useContext(AppHostContext);
   const [load, setLoad] = useState<LoadState>({ status: "loading" });
   const [height, setHeight] = useState(0);
@@ -176,12 +178,12 @@ export function ToolAppCard({ part, resourceUri, fallback, toolCalls, dataAction
 
   const sandbox = useMemo<MCPAppSandboxConfig>(
     () => ({
-      url: SANDBOX_URL,
+      url: sandboxUrl,
       title: t("{tool} results", { tool: (part.toolMetadata?.title as string | undefined) ?? part.toolName }),
       className: "block w-full transition-[height] duration-300 ease-[cubic-bezier(0.05,0.7,0.1,1)]",
       style: { height, border: 0 },
     }),
-    [height, part.toolMetadata?.title, part.toolName, t],
+    [height, part.toolMetadata?.title, part.toolName, sandboxUrl, t],
   );
 
   // An app that can't be loaded falls back to the plain JSON card.

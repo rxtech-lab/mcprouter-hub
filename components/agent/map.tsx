@@ -1,5 +1,7 @@
 "use client";
 
+import { usePublicSettings } from "./public-settings";
+
 import Image from "next/image";
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Expand, LocateFixed, Minus, Plus, X } from "lucide-react";
@@ -62,7 +64,7 @@ export function MapCanvas({ map }: { map: AgentMap }) {
     return { x: p.x * scale - left, y: p.y * scale - top };
   };
   const tiles = [];
-  const token = process.env.NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN;
+  const { mapboxToken: token } = usePublicSettings();
   const tileZoom = Math.floor(view.zoom);
   const tileSize = 256 * 2 ** (view.zoom - tileZoom);
   const count = 2 ** tileZoom;

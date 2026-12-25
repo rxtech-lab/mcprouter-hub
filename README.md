@@ -48,6 +48,14 @@ To inspect it: `bunx @modelcontextprotocol/inspector` with that URL and header.
 
 An agent skill is available at [skills/mcprouter/SKILL.md](skills/mcprouter/SKILL.md). Copy the `skills/mcprouter` folder into your client's supported skills directory to make it discoverable; it supplements a configured MCP connection and does not install one. The skill covers tool discovery, language/time handling and using returned MCP Apps without rebuilding duplicate result UI. The built-in agent receives the same display guidance through its system instructions.
 
+## Cloudflare Workers
+
+Workers Builds runs `bun run build` and `npx wrangler deploy` on main. The build creates an OpenNext bundle, strips .env defaults and does not access production data. Run `bun run db:migrate` with the correct Turso credentials before deploying schema changes. For local development use `bun run dev`. To test workerd use `bun run preview` with a test Turso database and test bindings in `.dev.vars`. File-backed SQLite is for Node only.
+
+Keep production variables and secrets in the Worker settings (see `.env.example`). Configure the canonical `NEXT_PUBLIC_SITE_URL`, a remote `TURSO_DATABASE_URL`, and the existing authentication, billing, AI Gateway and webhook credentials. Keep `AUTH_SECRET` stable to preserve encrypted credentials. Cloudflare does not supply Vercel OIDC. The AI SDK uses the configured Gateway credentials for model calls. The browser receives only public Mapbox tokens and the sandbox URL from the server.
+
+Use `bunx wrangler deploy --dry-run` to inspect bundle size and `bunx wrangler check startup` to profile initialization. The Worker loads Next on the first request, uses the MCP SDK's workerd validator, and caches upstream results in the named Workers Cache API with per-tool TTLs.
+
 ## Endpoints
 
 | Path | What |
@@ -201,7 +209,7 @@ Every webhook must carry the secret in `X-Telegram-Bot-Api-Secret-Token`. Linkin
 
 ### Chat cards
 
-Each service with an app also has `mcp/services/<id>/card.ts`, which turns a tool result into a `Card` (header, rows, chips, notices; see `mcp/apps/card.ts`) mirroring its `app.ts`, and is registered in `lib/cards/index.ts`. `lib/cards/render.ts` lays the card out with [satori](https://github.com/vercel/satori) into an SVG and rasterises it to a 1080px-wide PNG with sharp. Text is drawn in Noto Sans HK with Noto Sans SC as a fallback on cards containing Chinese (the HK font lacks Simplified Chinese glyphs such as 节 and 诞). Both families are fetched from Google Fonts subset to the characters on the card, so English and Chinese render without system fonts. A reply sends at most three cards (the latest result per tool and input); long lists stop at ten rows. A card that fails to render is skipped and the text answer still goes out.
+Each service with an app also has `mcp/services/<id>/card.ts`, which turns a tool result into a `Card` (header, rows, chips, notices; see `mcp/apps/card.ts`) mirroring its `app.ts`, and is registered in `lib/cards/index.ts`. `lib/cards/render.ts` lays the card out with [satori](https://github.com/vercel/satori) into an SVG and rasterises it to a 1080px-wide PNG with sharp locally and WebAssembly resvg on Workers. Text is drawn in Noto Sans HK with Noto Sans SC as a fallback on cards containing Chinese (the HK font lacks Simplified Chinese glyphs such as 节 and 诞). Both families are fetched from Google Fonts subset to the characters on the card, so English and Chinese render without system fonts. A reply sends at most three cards (the latest result per tool and input); long lists stop at ten rows. A card that fails to render is skipped and the text answer still goes out.
 
 ## Tracker
 
@@ -227,6 +235,6 @@ Deployment requires:
 
 - `bun run dev` applies pending database migrations before starting Next.js. For an already-running server, run `bun run db:migrate` to update its configured database, including migration 0015 for cron expressions and time zones.
 - Configure a stable `AUTH_SECRET`, canonical `APP_URL`, `MCPROUTER_INTERNAL_KEY`, and a random `CRON_SECRET`.
-- Deploy `vercel.json` with the every-minute `/api/cron/tasks` cron. The hosting plan must permit this frequency. Another scheduler can call the same endpoint using `Authorization: Bearer <CRON_SECRET>`.
+- The Cloudflare Cron Trigger invokes `/api/cron/tasks` in-process every minute with `Authorization: Bearer <CRON_SECRET>`. The Worker defaults `APP_URL` to `NEXT_PUBLIC_SITE_URL`. Keep just one scheduler active.
 
 The cron claims due tasks atomically with a ten-minute lease and consumes each occurrence before invoking tools. It processes one task per tick; additional due tasks wait for the following tick. Runs interrupted by function termination are marked failed after ten minutes and are not automatically replayed, because an external tool may already have performed side effects. Recurrences remain scheduled. Results appear in chat history; email and push delivery are not part of this feature.

@@ -24,7 +24,6 @@ export async function publicCatalogueResponse(url: { search: string }, locale: L
       "Content-Type": headers.get("content-type")!,
       "Cache-Control": "public, max-age=0, must-revalidate",
       "Cloudflare-CDN-Cache-Control": PUBLIC_CACHE_CONTROL,
-      "Vercel-CDN-Cache-Control": "no-store",
       "Vary": "Cookie, Authorization, Accept, Accept-Language, RSC, Next-Router-State-Tree, Next-Router-Prefetch, Next-Router-Segment-Prefetch",
     } });
   } catch {
