@@ -6,7 +6,7 @@ export default async function UsageLayout({ children }: LayoutProps<"/usage">) {
   const t = await getT();
   return (
     <>
-      <PageHeader title={t("Usage")} description={t("MCP calls made with your keys, connected apps, or the agent in the web chat, Telegram and WhatsApp.")} />
+      <PageHeader title={t("Usage")} description={t("MCP calls made with your keys, connected apps, or the agent in web chat or Telegram.")} />
       <LinkTabs
         label={t("Usage views")}
         tabs={[

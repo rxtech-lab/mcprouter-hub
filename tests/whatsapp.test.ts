@@ -1,15 +1,12 @@
 import { migrate } from "drizzle-orm/libsql/migrator";
-import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 import { UsageLimitError } from "@/lib/billing/errors";
 import { db } from "@/db";
-import { POST } from "@/app/api/whatsapp/route";
 import { loadChat } from "@/lib/chat-store";
 import { handleIncomingMessage, linkedMessage, whatsAppChatId, type BotDeps } from "@/lib/whatsapp/bot";
 import { createLinkToken, findLink, LINK_TOKEN_TTL_MS, linkNumber, listLinks, phoneHash, readLinkToken, signOutNumber, unlinkNumber } from "@/lib/whatsapp/link";
 import { parseIncomingMessages, sendImage, sendText, splitMessage, toWhatsAppText, verifySignature, whatsAppConfig, type IncomingMessage } from "@/lib/whatsapp/wasender";
 import type { Card } from "@/mcp/apps/card";
-
-vi.mock("next/headers", () => ({ headers: async () => new Headers({ host: "hub.test" }) }));
 
 beforeAll(async () => {
   vi.stubEnv("AUTH_SECRET", "test-secret");
@@ -311,27 +308,5 @@ describe("handleIncomingMessage", () => {
     const { sent, deps, message } = setup({ reply: async () => Promise.reject(new Error("gateway down")) });
     expect(await handleIncomingMessage(message("f1", "Hi"), deps)).toEqual({ status: "failed" });
     expect(sent[0]).toContain("Sorry");
-  });
-});
-
-describe("/api/whatsapp", () => {
-  afterEach(() => {
-    vi.unstubAllEnvs();
-    vi.stubEnv("AUTH_SECRET", "test-secret");
-  });
-  const stubEnv = () => Object.entries(env).forEach(([key, value]) => vi.stubEnv(key, value));
-  const post = (body: unknown, secret?: string) =>
-    POST(new Request("http://localhost/api/whatsapp", { method: "POST", body: JSON.stringify(body), headers: secret ? { "x-webhook-signature": secret } : {} }));
-
-  it("is not found until configured", async () => {
-    expect((await post({})).status).toBe(404);
-  });
-
-  it("rejects webhooks without the secret and acknowledges ones with it", async () => {
-    stubEnv();
-    const status = { event: "session.status", data: { status: "connected" } };
-    expect((await post(status)).status).toBe(401);
-    expect((await post(status, "wrong")).status).toBe(401);
-    expect((await post(status, "hook-secret")).status).toBe(200);
   });
 });

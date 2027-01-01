@@ -30,7 +30,7 @@ export const INTRO_CARDS: IntroCard[] = [
     art: "tabs",
     points: [
       { title: msg("Overview"), body: msg("Today's calls, your plan and shortcuts.") },
-      { title: msg("API keys"), body: msg("Keys, connected apps, and the Telegram and WhatsApp bots.") },
+      { title: msg("API keys"), body: msg("Keys, connected apps, and the Telegram bot.") },
       { title: msg("Usage"), body: msg("Calls per day, by client and your credit history.") },
       { title: msg("Services"), body: msg("Every tool and the data behind it.") },
       { title: msg("Tracker"), body: msg("Which DATA.GOV.HK datasets are converted next.") },
@@ -68,9 +68,9 @@ export const INTRO_CARDS: IntroCard[] = [
   {
     id: "feature-chat-agents",
     kind: "feature",
-    title: msg("New: the agent on Telegram and WhatsApp"),
+    title: msg("New: the agent on Telegram"),
     description:
-      msg("Chat with the mcprouter agent from Telegram or WhatsApp. Link your account once, then send a message like you would to a friend. Calls count towards your plan."),
+      msg("Chat with the mcprouter agent from Telegram. Link your account once, then send a message like you would to a friend. Calls count towards your plan."),
     art: "chat-agents",
     action: { label: msg("Link Telegram"), href: "/keys/telegram" },
   },

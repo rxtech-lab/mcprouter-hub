@@ -198,7 +198,7 @@ msgstr "当前方案将保持至续期。现在通过 Stripe 保存付款方式�
 msgid "Review prorated charges and confirm your change securely with Stripe. Opening the review does not change your plan. Access updates after Stripe confirms the change."
 msgstr "前往 Stripe 安全地查看按比例计算的费用并确认变更。打开查看页面不会更改方案。Stripe 确认变更后，使用权限才会更新。"
 
-#: app/(site)/(dashboard)/billing/plan-change-dialog.tsx app/(site)/(dashboard)/keys/keys-view.tsx app/(site)/(dashboard)/settings/settings-view.tsx app/(site)/(dashboard)/tasks/task-form.tsx app/(site)/(dashboard)/tasks/task-operation.tsx app/(site)/(dashboard)/tracker/dataset-table.tsx app/(site)/(dashboard)/tracker/datasets/filters-button.tsx app/(site)/oauth/authorize/decision-buttons.tsx app/(site)/sources/api/[id]/tool-playground.tsx app/(site)/telegram/link/link-buttons.tsx app/(site)/whatsapp/link/link-buttons.tsx components/agent/user-input.tsx components/m3/dialog.tsx components/services-dialog.tsx components/tool-mode-dialog.tsx
+#: app/(site)/(dashboard)/billing/plan-change-dialog.tsx app/(site)/(dashboard)/keys/keys-view.tsx app/(site)/(dashboard)/settings/settings-view.tsx app/(site)/(dashboard)/tasks/task-form.tsx app/(site)/(dashboard)/tasks/task-operation.tsx app/(site)/(dashboard)/tracker/dataset-table.tsx app/(site)/(dashboard)/tracker/datasets/filters-button.tsx app/(site)/oauth/authorize/decision-buttons.tsx app/(site)/sources/api/[id]/tool-playground.tsx app/(site)/telegram/link/link-buttons.tsx components/agent/user-input.tsx components/m3/dialog.tsx components/services-dialog.tsx components/tool-mode-dialog.tsx
 msgid "Cancel"
 msgstr "取消"
 
@@ -367,7 +367,7 @@ msgstr "今天还没有工具调用。"
 msgid "{services} services and {tools} tools are ready."
 msgstr "{services} 个服务和 {tools} 个工具已就绪。"
 
-#: app/(site)/(dashboard)/dashboard/page.tsx app/(site)/(dashboard)/keys/apps/apps-view.tsx app/(site)/(dashboard)/keys/keys-tabs.tsx app/(site)/(dashboard)/keys/keys-view.tsx app/(site)/(dashboard)/keys/page.tsx app/(site)/(dashboard)/keys/telegram/telegram-view.tsx app/(site)/(dashboard)/keys/whatsapp/whatsapp-view.tsx components/app-shell.tsx lib/agent/dashboard-tools.ts lib/intro-cards.ts
+#: app/(site)/(dashboard)/dashboard/page.tsx app/(site)/(dashboard)/keys/apps/apps-view.tsx app/(site)/(dashboard)/keys/keys-tabs.tsx app/(site)/(dashboard)/keys/keys-view.tsx app/(site)/(dashboard)/keys/page.tsx app/(site)/(dashboard)/keys/telegram/telegram-view.tsx components/app-shell.tsx lib/agent/dashboard-tools.ts lib/intro-cards.ts
 msgid "API keys"
 msgstr "API 密钥"
 
@@ -451,7 +451,7 @@ msgstr "请为密钥命名"
 msgid "Use 60 characters or fewer"
 msgstr "不超过 60 个字符"
 
-#: app/(site)/(dashboard)/keys/apps/apps-view.tsx app/(site)/(dashboard)/keys/keys-view.tsx app/(site)/(dashboard)/keys/telegram/telegram-view.tsx app/(site)/(dashboard)/keys/whatsapp/whatsapp-view.tsx
+#: app/(site)/(dashboard)/keys/apps/apps-view.tsx app/(site)/(dashboard)/keys/keys-view.tsx app/(site)/(dashboard)/keys/telegram/telegram-view.tsx
 msgid "Keys let MCP clients call mcprouter on your behalf. Clients that support OAuth can sign in instead. Each tool call counts against your plan."
 msgstr "密钥让 MCP 客户端代表你调用 mcprouter。支持 OAuth 的客户端可直接登录。每次工具调用都会计入你的套餐。"
 
@@ -483,15 +483,15 @@ msgstr "上次使用"
 msgid "Connected"
 msgstr "已连接"
 
-#: app/(site)/(dashboard)/keys/apps/apps-view.tsx app/(site)/(dashboard)/keys/keys-view.tsx app/(site)/(dashboard)/keys/telegram/telegram-view.tsx app/(site)/(dashboard)/keys/whatsapp/whatsapp-view.tsx
+#: app/(site)/(dashboard)/keys/apps/apps-view.tsx app/(site)/(dashboard)/keys/keys-view.tsx app/(site)/(dashboard)/keys/telegram/telegram-view.tsx
 msgid "Actions for {name}"
 msgstr "{name} 的操作"
 
-#: app/(site)/(dashboard)/keys/apps/apps-view.tsx app/(site)/(dashboard)/keys/keys-view.tsx app/(site)/(dashboard)/keys/telegram/telegram-view.tsx app/(site)/(dashboard)/keys/whatsapp/whatsapp-view.tsx
+#: app/(site)/(dashboard)/keys/apps/apps-view.tsx app/(site)/(dashboard)/keys/keys-view.tsx app/(site)/(dashboard)/keys/telegram/telegram-view.tsx
 msgid "Change services"
 msgstr "更改服务"
 
-#: app/(site)/(dashboard)/keys/apps/apps-view.tsx app/(site)/(dashboard)/keys/keys-view.tsx app/(site)/(dashboard)/keys/telegram/telegram-view.tsx app/(site)/(dashboard)/keys/whatsapp/whatsapp-view.tsx components/tool-mode-dialog.tsx
+#: app/(site)/(dashboard)/keys/apps/apps-view.tsx app/(site)/(dashboard)/keys/keys-view.tsx app/(site)/(dashboard)/keys/telegram/telegram-view.tsx components/tool-mode-dialog.tsx
 msgid "Change tool mode"
 msgstr "更改工具模式"
 
@@ -791,23 +791,23 @@ msgstr "已关联的 Telegram 账户"
 msgid "Telegram {account}"
 msgstr "Telegram {account}"
 
-#: app/(site)/(dashboard)/keys/telegram/telegram-view.tsx app/(site)/(dashboard)/keys/whatsapp/whatsapp-view.tsx
+#: app/(site)/(dashboard)/keys/telegram/telegram-view.tsx
 msgid "Linked {date}. Tool calls count against your plan."
 msgstr "于 {date} 关联。工具调用会计入你的套餐。"
 
-#: app/(site)/(dashboard)/keys/telegram/telegram-view.tsx app/(site)/(dashboard)/keys/whatsapp/whatsapp-view.tsx
+#: app/(site)/(dashboard)/keys/telegram/telegram-view.tsx
 msgid "Unlink"
 msgstr "解除关联"
 
-#: app/(site)/(dashboard)/keys/telegram/telegram-view.tsx app/(site)/(dashboard)/keys/whatsapp/whatsapp-view.tsx
+#: app/(site)/(dashboard)/keys/telegram/telegram-view.tsx
 msgid "Choose which services the bot may call when {name} messages it."
 msgstr "选择{name}发消息时，机器人可调用的服务。"
 
-#: app/(site)/(dashboard)/keys/telegram/telegram-view.tsx app/(site)/(dashboard)/keys/whatsapp/whatsapp-view.tsx
+#: app/(site)/(dashboard)/keys/telegram/telegram-view.tsx
 msgid "Services the bot may call"
 msgstr "机器人可调用的服务"
 
-#: app/(site)/(dashboard)/keys/telegram/telegram-view.tsx app/(site)/(dashboard)/keys/whatsapp/whatsapp-view.tsx
+#: app/(site)/(dashboard)/keys/telegram/telegram-view.tsx
 msgid "Choose how the bot sees tools when {name} messages it."
 msgstr "选择 {name} 发消息时机器人如何看到工具。"
 
@@ -815,65 +815,17 @@ msgstr "选择 {name} 发消息时机器人如何看到工具。"
 msgid "Unlink this Telegram account?"
 msgstr "解除关联此 Telegram 账户？"
 
-#: app/(site)/(dashboard)/keys/telegram/telegram-view.tsx app/(site)/(dashboard)/keys/whatsapp/whatsapp-view.tsx
+#: app/(site)/(dashboard)/keys/telegram/telegram-view.tsx
 msgid "The bot will stop answering {name} as you. Messaging it again sends a new sign-in link."
 msgstr "机器人将不再以你的身份回复 {name}。再次给它发消息会收到新的登录链接。"
 
-#: app/(site)/(dashboard)/keys/telegram/telegram-view.tsx app/(site)/(dashboard)/keys/whatsapp/whatsapp-view.tsx
+#: app/(site)/(dashboard)/keys/telegram/telegram-view.tsx
 msgid "Unlinking…"
 msgstr "正在解除关联…"
 
 #: app/(site)/(dashboard)/keys/telegram/telegram-view.tsx
 msgid "Account unlinked"
 msgstr "账户已解除关联"
-
-#: app/(site)/(dashboard)/keys/whatsapp/actions.ts
-msgid "Unknown number"
-msgstr "未知号码"
-
-#: app/(site)/(dashboard)/keys/whatsapp/whatsapp-view.tsx
-msgid "Number linked. Go back to WhatsApp and ask your question again."
-msgstr "号码已关联。请返回 WhatsApp 重新提问。"
-
-#: app/(site)/(dashboard)/keys/whatsapp/whatsapp-view.tsx
-msgid "Open WhatsApp"
-msgstr "打开 WhatsApp"
-
-#: app/(site)/(dashboard)/keys/whatsapp/whatsapp-view.tsx
-msgid "No linked numbers"
-msgstr "暂无已关联的号码"
-
-#: app/(site)/(dashboard)/keys/whatsapp/whatsapp-view.tsx
-msgid "Message the mcprouter bot on WhatsApp (+{number}). It replies with a sign-in link that links your number, and then answers with the same tools and plan as the agent here."
-msgstr "在 WhatsApp 上给 mcprouter 机器人（+{number}）发消息。它会回复一个登录链接用于关联你的号码，之后便使用与这里的智能体相同的工具和套餐为你解答。"
-
-#: app/(site)/(dashboard)/keys/whatsapp/whatsapp-view.tsx
-msgid "Message the mcprouter bot on WhatsApp. It replies with a sign-in link that links your number, and then answers with the same tools and plan as the agent here."
-msgstr "在 WhatsApp 上给 mcprouter 机器人发消息。它会回复一个登录链接用于关联你的号码，之后便使用与这里的智能体相同的工具和套餐为你解答。"
-
-#: app/(site)/(dashboard)/keys/whatsapp/whatsapp-view.tsx
-msgid "Chat on WhatsApp"
-msgstr "在 WhatsApp 上对话"
-
-#: app/(site)/(dashboard)/keys/whatsapp/whatsapp-view.tsx
-msgid "The WhatsApp bot isn't set up on this deployment."
-msgstr "此部署未设置 WhatsApp 机器人。"
-
-#: app/(site)/(dashboard)/keys/whatsapp/whatsapp-view.tsx
-msgid "Linked WhatsApp numbers"
-msgstr "已关联的 WhatsApp 号码"
-
-#: app/(site)/(dashboard)/keys/whatsapp/whatsapp-view.tsx
-msgid "WhatsApp {number}"
-msgstr "WhatsApp {number}"
-
-#: app/(site)/(dashboard)/keys/whatsapp/whatsapp-view.tsx
-msgid "Unlink this number?"
-msgstr "解除关联此号码？"
-
-#: app/(site)/(dashboard)/keys/whatsapp/whatsapp-view.tsx
-msgid "Number unlinked"
-msgstr "号码已解除关联"
 
 #: app/(site)/(dashboard)/services/page.tsx app/(site)/(dashboard)/tracker/dataset-table.tsx app/(site)/page.tsx app/(site)/sources/sources-header.tsx components/app-shell.tsx lib/agent/dashboard-tools.ts lib/intro-cards.ts
 msgid "Services"
@@ -1854,8 +1806,8 @@ msgid "No calls in this range"
 msgstr "此范围内没有调用"
 
 #: app/(site)/(dashboard)/usage/clients/page.tsx
-msgid "Calls from your API keys, connected apps, Telegram and WhatsApp will appear here."
-msgstr "来自你的 API 密钥、已连接的应用、Telegram 和 WhatsApp 的调用将显示在这里。"
+msgid "Calls from your API keys, connected apps and Telegram will appear here."
+msgstr "来自你的 API 密钥、已连接的应用和 Telegram 的调用将显示在这里。"
 
 #: app/(site)/(dashboard)/usage/clients/page.tsx
 msgid "No calls"
@@ -1919,8 +1871,8 @@ msgid_plural "entries"
 msgstr[0] "条记录"
 
 #: app/(site)/(dashboard)/usage/layout.tsx
-msgid "MCP calls made with your keys, connected apps, or the agent in the web chat, Telegram and WhatsApp."
-msgstr "通过你的密钥、已连接的应用，或网页对话、Telegram 和 WhatsApp 中的智能体发起的 MCP 调用。"
+msgid "MCP calls made with your keys, connected apps, or the agent in web chat or Telegram."
+msgstr "通过你的密钥、已连接的应用，或网页对话和 Telegram 中的智能体发起的 MCP 调用。"
 
 #: app/(site)/(dashboard)/usage/layout.tsx
 msgid "Usage views"
@@ -2060,7 +2012,7 @@ msgstr[0] "每天 {count} 条免费消息"
 msgid "mcprouter only reads your RxLab profile and email. API keys are stored hashed and shown once."
 msgstr "mcprouter 仅读取你的 RxLab 个人资料和邮箱。API 密钥以哈希形式存储，且仅显示一次。"
 
-#: app/(site)/oauth/authorize/decision-buttons.tsx app/(site)/telegram/link/link-buttons.tsx app/(site)/whatsapp/link/link-buttons.tsx
+#: app/(site)/oauth/authorize/decision-buttons.tsx app/(site)/telegram/link/link-buttons.tsx
 msgid "Cancelling…"
 msgstr "正在取消…"
 
@@ -2080,7 +2032,7 @@ msgstr "连接应用"
 msgid "Can't connect this app"
 msgstr "无法连接此应用"
 
-#: app/(site)/oauth/authorize/page.tsx app/(site)/telegram/link/page.tsx app/(site)/whatsapp/link/page.tsx
+#: app/(site)/oauth/authorize/page.tsx app/(site)/telegram/link/page.tsx
 msgid "Go to dashboard"
 msgstr "前往控制台"
 
@@ -2088,7 +2040,7 @@ msgstr "前往控制台"
 msgid "Allow {client} to use mcprouter?"
 msgstr "允许 {client} 使用 mcprouter？"
 
-#: app/(site)/oauth/authorize/page.tsx app/(site)/telegram/link/page.tsx app/(site)/whatsapp/link/page.tsx
+#: app/(site)/oauth/authorize/page.tsx app/(site)/telegram/link/page.tsx
 msgid "Signed in as {user}."
 msgstr "已以 {user} 身份登录。"
 
@@ -2113,8 +2065,8 @@ msgid "You can change this later under API keys → Connected apps."
 msgstr "你之后可以在“API 密钥 → 已连接的应用”中更改。"
 
 #: app/(site)/page.tsx
-msgid "Telegram & WhatsApp"
-msgstr "Telegram 和 WhatsApp"
+msgid "Telegram"
+msgstr "Telegram"
 
 #: app/(site)/page.tsx
 msgid "How it works"
@@ -2147,30 +2099,6 @@ msgstr "直接提问"
 #: app/(site)/page.tsx
 msgid "“When's the next 1A bus?” Your assistant calls the right tool, live."
 msgstr "“下一班 1A 巴士什么时候到？”你的助手会实时调用合适的工具。"
-
-#: app/(site)/page.tsx
-msgid "Message the bot like a friend. Link your account once and every answer uses your plan."
-msgstr "像和朋友聊天一样给机器人发消息。只需关联一次账户，所有回答都使用你的套餐。"
-
-#: app/(site)/page.tsx
-msgid "Next 1A bus from Star Ferry?"
-msgstr "天星码头下一班 1A 巴士？"
-
-#: app/(site)/page.tsx
-msgid "The next **1A** leaves Star Ferry in **4 min**, then 11 and 19 min."
-msgstr "下一班 **1A** 将在 **4 分钟**后从天星码头开出，之后是 11 分钟和 19 分钟。"
-
-#: app/(site)/page.tsx
-msgid "Ask about buses, weather or A&E waits right in WhatsApp, no app or setup needed."
-msgstr "直接在 WhatsApp 中询问巴士、天气或急症室等候时间，无需安装应用或进行设置。"
-
-#: app/(site)/page.tsx
-msgid "Any typhoon signal today?"
-msgstr "今天有台风信号吗？"
-
-#: app/(site)/page.tsx
-msgid "**No tropical cyclone signal** is in force. 28°C with a chance of showers."
-msgstr "目前**没有热带气旋警告信号**生效。气温 28°C，可能有阵雨。"
 
 #: app/(site)/page.tsx
 msgid "{services} services · {tools} MCP tools"
@@ -2245,8 +2173,8 @@ msgid "No AI app? Just message the bot."
 msgstr "没有 AI 应用？直接给机器人发消息。"
 
 #: app/(site)/page.tsx
-msgid "The same live data on Telegram and WhatsApp. Nothing to install or configure."
-msgstr "在 Telegram 和 WhatsApp 上获取同样的实时数据，无需安装或配置。"
+msgid "The same live data on Telegram. Nothing to install or configure."
+msgstr "在 Telegram 上获取同样的实时数据，无需安装或配置。"
 
 #: app/(site)/page.tsx
 msgid "{name} bot"
@@ -2259,6 +2187,18 @@ msgstr "已上线"
 #: app/(site)/page.tsx app/(site)/sources/apis/page.tsx lib/apis.ts lib/site-search/catalogue.ts
 msgid "Coming soon"
 msgstr "即将推出"
+
+#: app/(site)/page.tsx
+msgid "Message the bot like a friend. Link your account once and every answer uses your plan."
+msgstr "像和朋友聊天一样给机器人发消息。只需关联一次账户，所有回答都使用你的套餐。"
+
+#: app/(site)/page.tsx
+msgid "Next 1A bus from Star Ferry?"
+msgstr "天星码头下一班 1A 巴士？"
+
+#: app/(site)/page.tsx
+msgid "The next **1A** leaves Star Ferry in **4 min**, then 11 and 19 min."
+msgstr "下一班 **1A** 将在 **4 分钟**后从天星码头开出，之后是 11 分钟和 19 分钟。"
 
 #: app/(site)/page.tsx
 msgid "Chat on {name}"
@@ -2788,7 +2728,7 @@ msgstr "目录收录了来自 {providers} 个政府部门和机构的 {datasets}
 msgid "Data source views"
 msgstr "数据源视图"
 
-#: app/(site)/telegram/link/link-buttons.tsx app/(site)/whatsapp/link/link-buttons.tsx
+#: app/(site)/telegram/link/link-buttons.tsx
 msgid "Linking…"
 msgstr "正在关联…"
 
@@ -2800,7 +2740,7 @@ msgstr "关联账户"
 msgid "Link Telegram"
 msgstr "关联 Telegram"
 
-#: app/(site)/telegram/link/page.tsx app/(site)/whatsapp/link/page.tsx
+#: app/(site)/telegram/link/page.tsx
 msgid "This link has expired"
 msgstr "此链接已过期"
 
@@ -2824,7 +2764,7 @@ msgstr "管理已关联账户"
 msgid "Link Telegram {account} to your account?"
 msgstr "将 Telegram {account} 关联到你的账户？"
 
-#: app/(site)/telegram/link/page.tsx app/(site)/whatsapp/link/page.tsx
+#: app/(site)/telegram/link/page.tsx
 msgid "The bot answers as you. Its tool calls count against your plan, the same as the agent on the web."
 msgstr "机器人将以你的身份回答。其工具调用会计入你的套餐用量，与网页版智能体相同。"
 
@@ -2835,42 +2775,6 @@ msgstr "此 Telegram 账户目前已关联到另一个账户；关联后会转�
 #: app/(site)/telegram/link/page.tsx
 msgid "Unlink it any time under API keys → Telegram."
 msgstr "可随时在“API 密钥 → Telegram”中解除关联。"
-
-#: app/(site)/whatsapp/link/link-buttons.tsx
-msgid "Link number"
-msgstr "关联号码"
-
-#: app/(site)/whatsapp/link/page.tsx lib/agent/dashboard-tools.ts
-msgid "Link WhatsApp"
-msgstr "关联 WhatsApp"
-
-#: app/(site)/whatsapp/link/page.tsx
-msgid "Links from the WhatsApp bot work for 30 minutes. Send the bot any message to get a new one."
-msgstr "WhatsApp 机器人发送的链接有效期为 30 分钟。向机器人发送任意消息即可获取新链接。"
-
-#: app/(site)/whatsapp/link/page.tsx
-msgid "WhatsApp {number} is already linked"
-msgstr "WhatsApp {number} 已关联"
-
-#: app/(site)/whatsapp/link/page.tsx
-msgid "Go back to WhatsApp and ask away."
-msgstr "返回 WhatsApp，尽管提问吧。"
-
-#: app/(site)/whatsapp/link/page.tsx
-msgid "Manage linked numbers"
-msgstr "管理已关联号码"
-
-#: app/(site)/whatsapp/link/page.tsx
-msgid "Link WhatsApp {number} to your account?"
-msgstr "将 WhatsApp {number} 关联到你的账户？"
-
-#: app/(site)/whatsapp/link/page.tsx
-msgid "This number is linked to another account now; linking moves it to yours. Unlink it any time under API keys → WhatsApp."
-msgstr "此号码目前已关联到另一个账户；关联后会转移到你的账户。你可以随时在“API 密钥 → WhatsApp”中解除关联。"
-
-#: app/(site)/whatsapp/link/page.tsx
-msgid "Unlink it any time under API keys → WhatsApp."
-msgstr "可随时在“API 密钥 → WhatsApp”中解除关联。"
 
 #: components/account-menu.tsx
 msgid "Account"
@@ -3670,8 +3574,8 @@ msgid "Today's calls, your plan and shortcuts."
 msgstr "今日调用、你的套餐和快捷方式。"
 
 #: lib/intro-cards.ts
-msgid "Keys, connected apps, and the Telegram and WhatsApp bots."
-msgstr "密钥、已连接的应用，以及 Telegram 和 WhatsApp 机器人。"
+msgid "Keys, connected apps, and the Telegram bot."
+msgstr "密钥、已连接的应用，以及 Telegram 机器人。"
 
 #: lib/intro-cards.ts
 msgid "Calls per day, by client and your credit history."
@@ -3730,12 +3634,12 @@ msgid "Connect a client"
 msgstr "连接客户端"
 
 #: lib/intro-cards.ts
-msgid "New: the agent on Telegram and WhatsApp"
-msgstr "新功能：在 Telegram 和 WhatsApp 上使用智能体"
+msgid "New: the agent on Telegram"
+msgstr "新功能：在 Telegram 上使用智能体"
 
 #: lib/intro-cards.ts
-msgid "Chat with the mcprouter agent from Telegram or WhatsApp. Link your account once, then send a message like you would to a friend. Calls count towards your plan."
-msgstr "在 Telegram 或 WhatsApp 上与 mcprouter 智能体聊天。关联一次账户后，就像给朋友发消息一样提问。调用会计入你的套餐。"
+msgid "Chat with the mcprouter agent from Telegram. Link your account once, then send a message like you would to a friend. Calls count towards your plan."
+msgstr "在 Telegram 上与 mcprouter 智能体聊天。关联一次账户后，就像给朋友发消息一样提问。调用会计入你的套餐。"
 
 #: lib/mcp-clients.ts
 msgid "Terminal"

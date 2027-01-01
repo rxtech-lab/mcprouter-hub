@@ -1,4 +1,4 @@
-import { BarChart3, Blocks, CloudSun, CreditCard, KeyRound, LayoutDashboard, MessageCircle, MessageSquareText, Radar, Send, Sparkle, Sparkles, Asterisk, Hexagon } from "lucide-react";
+import { BarChart3, Blocks, CloudSun, CreditCard, KeyRound, LayoutDashboard, MessageSquareText, Radar, Send, Sparkle, Sparkles, Asterisk, Hexagon } from "lucide-react";
 import type { CSSProperties, ReactNode } from "react";
 import { Logo } from "@/components/logo";
 import { cn } from "@/components/m3/cn";
@@ -149,15 +149,12 @@ function ChatClientsArt() {
   );
 }
 
-/** A phone with a Telegram and a WhatsApp conversation sliding in. */
+/** A phone with a Telegram conversation sliding in. */
 function ChatAgentsArt() {
   const t = useT();
   return (
     <div className="flex items-center gap-6">
-      <div className="flex flex-col gap-4">
-        <ClientBadge icon={<Send size={20} />} label="Telegram" className="animate-intro-float" />
-        <ClientBadge icon={<MessageCircle size={20} />} label="WhatsApp" className="animate-intro-float" style={delay(700)} />
-      </div>
+      <ClientBadge icon={<Send size={20} />} label="Telegram" className="animate-intro-float" />
       <div className="flex h-44 w-44 flex-col gap-2 rounded-xl border-4 border-surface-container-lowest bg-surface-container p-2.5 shadow-elevation-2 sm:h-48 sm:w-52">
         <span className="flex items-center gap-2 border-b border-outline-variant pb-1.5">
           <Logo size={20} />

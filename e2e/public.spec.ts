@@ -1,6 +1,19 @@
 import { expect, test } from "@playwright/test";
 import manifest from "../generated/manifest.json";
 
+test("WhatsApp is unavailable while Telegram remains discoverable", async ({ request }) => {
+  for (const path of ["/", "/keys"]) {
+    const response = await request.get(path);
+    expect(response.ok()).toBe(true);
+    const html = await response.text();
+    expect(html).toContain("Telegram");
+    expect(html).not.toMatch(/whatsapp|wa\.me\//i);
+  }
+  expect((await request.get("/keys/whatsapp")).status()).toBe(404);
+  expect((await request.get("/whatsapp/link?token=expired")).status()).toBe(404);
+  expect((await request.post("/api/whatsapp", { data: {} })).status()).toBe(404);
+});
+
 test("data sources: services, a service's tools, and provider search", async ({ page }) => {
   await page.goto("/");
   const services = page.locator("#services");

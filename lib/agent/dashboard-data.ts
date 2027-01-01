@@ -1,7 +1,7 @@
 import "server-only";
 import { and, count, desc, eq, gt, isNull } from "drizzle-orm";
 import { db } from "@/db";
-import { apiKeys, oauthGrants, telegramLinks, whatsappLinks } from "@/db/schema";
+import { apiKeys, oauthGrants, telegramLinks } from "@/db/schema";
 import { serviceById } from "@/generated/registry";
 import type { DashboardData, KeySummary } from "@/lib/agent/dashboard-tools";
 import { checkKeyUsable } from "@/lib/api-keys";
@@ -41,7 +41,7 @@ const total = (rows: { value: number }[]) => rows.reduce((sum, row) => sum + row
 /** Each figure is fetched on its own, so one that fails comes back as "unavailable" instead of failing the summary. */
 async function accountSummary(user: AppUser) {
   const settle = async <T>(promise: Promise<T>) => promise.catch((error) => (console.error("[agent] account summary", error), "unavailable" as const));
-  const [daily, plan, keys, apps, telegram, whatsapp] = await Promise.all([
+  const [daily, plan, keys, apps, telegram] = await Promise.all([
     settle(callsPerDay(user, 30)),
     settle(planUsage(user)),
     settle(db.select({ value: count() }).from(apiKeys).where(and(eq(apiKeys.userId, user.id), isNull(apiKeys.revokedAt)))),
@@ -52,7 +52,6 @@ async function accountSummary(user: AppUser) {
         .where(and(eq(oauthGrants.userId, user.id), isNull(oauthGrants.revokedAt), gt(oauthGrants.expiresAt, new Date()))),
     ),
     settle(db.select({ value: count() }).from(telegramLinks).where(eq(telegramLinks.userId, user.id))),
-    settle(db.select({ value: count() }).from(whatsappLinks).where(eq(whatsappLinks.userId, user.id))),
   ]);
   const first = (rows: typeof keys) => (rows === "unavailable" ? rows : (rows[0]?.value ?? 0));
   return {
@@ -62,7 +61,6 @@ async function accountSummary(user: AppUser) {
     activeApiKeys: first(keys),
     connectedApps: first(apps),
     linkedTelegramAccounts: first(telegram),
-    linkedWhatsAppNumbers: first(whatsapp),
     timeZone: "Asia/Hong_Kong",
   };
 }

@@ -13,7 +13,6 @@ export function KeysTabs() {
         tabs={[
           { href: "/keys", label: t("API keys") },
           { href: "/keys/apps", label: t("Connected apps") },
-          { href: "/keys/whatsapp", label: "WhatsApp" },
           { href: "/keys/telegram", label: "Telegram" },
         ]}
       />
