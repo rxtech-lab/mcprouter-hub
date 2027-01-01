@@ -28,7 +28,6 @@ export const DASHBOARD_PAGES = {
   api_keys: { href: "/keys", label: msg("API keys") },
   connected_apps: { href: "/keys/apps", label: msg("Connected apps") },
   telegram: { href: "/keys/telegram", label: "Telegram" },
-  whatsapp: { href: "/keys/whatsapp", label: "WhatsApp" },
   usage: { href: "/usage", label: msg("Usage") },
   usage_by_client: { href: "/usage/clients", label: msg("Usage by client") },
   credits: { href: "/usage/credits", label: msg("Credits") },
@@ -46,11 +45,11 @@ const clientIds = MCP_CLIENTS.map((client) => client.id) as [string, ...string[]
 const featureIds = INTRO_CARDS.filter((card) => card.kind === "feature").map((card) => card.id) as [string, ...string[]];
 
 export const DASHBOARD_NOTE = `You are also the guide to the mcprouter dashboard the user is signed in to. Its tabs:
-Overview (calls today, plan usage, shortcuts; "Tour and what's new" replays the intro), API keys (keys; Connected apps for OAuth clients and per-client setup guides; Telegram and WhatsApp to link the chat bots),
+Overview (calls today, plan usage, shortcuts; "Tour and what's new" replays the intro), API keys (keys; Connected apps for OAuth clients and per-client setup guides; Telegram to link the chat bot),
 Usage (calls per day, Usage by client, Credits), Services (every tool and its datasets), Tracker (which DATA.GOV.HK datasets are being converted), Agent (this chat; also drafts scheduled tasks and MCP workflows), Scheduled tasks (review, enable and manage schedules), Billing (plan and allowance) and Settings (which regions, services and tools the MCP endpoints expose).
-New: mcprouter works in ChatGPT, Gemini and Claude (set up under Connected apps), and the agent answers on Telegram and WhatsApp (link under API keys).
+New: mcprouter works in ChatGPT, Gemini and Claude (set up under Connected apps), and the agent answers on Telegram (link under API keys).
 Answer questions about the dashboard and the user's account directly: use ${ACCOUNT_SUMMARY_TOOL_NAME} and ${LIST_KEYS_TOOL_NAME} for their numbers instead of guessing.
-When the user wants to go somewhere, call ${OPEN_PAGE_TOOL_NAME}; the chat shows an Open button that opens it in a new tab. When they want something done (create, rename, revoke or change the services of a key, set up a chat client, link Telegram or WhatsApp), call ${START_ACTION_TOOL_NAME}: the Open button takes them to that dialog, filled in, for them to confirm. These dashboard tools can't create, change or revoke anything themselves, and nothing opens until they press Open, so never say it is done or opened; tell them to press Open to review and confirm.
+When the user wants to go somewhere, call ${OPEN_PAGE_TOOL_NAME}; the chat shows an Open button that opens it in a new tab. When they want something done (create, rename, revoke or change the services of a key, set up a chat client, link Telegram), call ${START_ACTION_TOOL_NAME}: the Open button takes them to that dialog, filled in, for them to confirm. These dashboard tools can't create, change or revoke anything themselves, and nothing opens until they press Open, so never say it is done or opened; tell them to press Open to review and confirm.
 Keep that reply to one short sentence. For a key, call ${LIST_KEYS_TOOL_NAME} first to find its id.`;
 
 const actionSchema = z.discriminatedUnion("action", [
@@ -61,7 +60,7 @@ const actionSchema = z.discriminatedUnion("action", [
     client: z.enum(clientIds).describe("The chat client to connect"),
     auth: z.enum(["oauth", "key"]).optional().describe("key: the API-key guide, for clients that take one. Default oauth"),
   }),
-  z.object({ action: z.enum(["link_telegram", "link_whatsapp"]) }),
+  z.object({ action: z.literal("link_telegram") }),
   z.object({ action: z.literal("show_new_feature"), card: z.enum(featureIds).describe("The new-feature card to show") }),
 ]);
 
@@ -91,8 +90,6 @@ export function actionHref(action: DashboardAction): DashboardNavigation {
     }
     case "link_telegram":
       return { href: "/keys/telegram", label: msg("Link Telegram") };
-    case "link_whatsapp":
-      return { href: "/keys/whatsapp", label: msg("Link WhatsApp") };
     case "show_new_feature":
       return { href: `/dashboard?intro=${action.card}`, label: INTRO_CARDS.find((card) => card.id === action.card)!.title };
   }
@@ -117,7 +114,7 @@ export function dashboardTools(data: DashboardData) {
     }),
     [START_ACTION_TOOL_NAME]: tool({
       description:
-        "Prepare an action in the dashboard: links to its dialog, filled in, for the user to open and confirm: create, rename, revoke or change the services of an API key, set up a chat client, link Telegram or WhatsApp, or show a new-feature card.",
+        "Prepare an action in the dashboard: links to its dialog, filled in, for the user to open and confirm: create, rename, revoke or change the services of an API key, set up a chat client, link Telegram, or show a new-feature card.",
       inputSchema: actionSchema,
       execute: async (action): Promise<DashboardNavigation | { error: string }> => {
         if ("keyId" in action) {
@@ -134,7 +131,7 @@ export function dashboardTools(data: DashboardData) {
       execute: async () => ({ keys: await data.listKeys() }),
     }),
     [ACCOUNT_SUMMARY_TOOL_NAME]: tool({
-      description: "The user's account at a glance: calls today and in the last 30 days, plan usage, active API keys, connected apps and linked Telegram and WhatsApp accounts.",
+      description: "The user's account at a glance: calls today and in the last 30 days, plan usage, active API keys, connected apps and linked Telegram accounts.",
       inputSchema: z.object({}),
       execute: async () => data.accountSummary(),
     }),

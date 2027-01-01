@@ -1,4 +1,4 @@
-import { ArrowRight, Code, Globe, KeyRound, type LucideIcon, MessageCircle, MessageSquareText, MousePointer2, Plug, Send, Sparkle, Sparkles, Terminal, Wrench } from "lucide-react";
+import { ArrowRight, Code, Globe, KeyRound, type LucideIcon, MessageSquareText, MousePointer2, Plug, Send, Sparkle, Sparkles, Terminal, Wrench } from "lucide-react";
 import Link from "@/components/localized-link";
 import { Suspense } from "react";
 import { LandingPricing } from "@/components/landing-pricing";
@@ -19,7 +19,6 @@ import { msg } from "@/lib/i18n/translate";
 import { MCP_CLIENTS, mcpClientById } from "@/lib/mcp-clients";
 import { siteUrl } from "@/lib/site";
 import { telegramConfig } from "@/lib/telegram/api";
-import { whatsAppConfig } from "@/lib/whatsapp/wasender";
 import { seoMetadata } from "@/lib/seo";
 import { HONG_KONG_APIS_PATH } from "@/lib/apis";
 
@@ -49,7 +48,7 @@ const timeline = [
   { id: "top", label: msg("Overview") },
   { id: "services", label: msg("Services") },
   { id: "clients", label: msg("Clients") },
-  { id: "chat-apps", label: msg("Telegram & WhatsApp") },
+  { id: "chat-apps", label: msg("Telegram") },
   { id: "how", label: msg("How it works") },
   { id: "pricing", label: msg("Pricing") },
   { id: "get-started", label: msg("Get started") },
@@ -66,7 +65,6 @@ export default async function Home({ searchParams }: PageProps<"/">) {
   const toolCount = manifest.services.reduce((sum, service) => sum + service.tools.length, 0);
   const freeChat = freeChatConfig();
   const telegram = telegramConfig();
-  const whatsAppNumber = process.env.WHATSAPP_BOT_NUMBER?.replace(/\D/g, "") || null;
   const user = await getCurrentUser();
   const t = await getT();
   const { client: clientParam } = await searchParams;
@@ -76,30 +74,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
   const clientHref = (id: string) => (user ? setupHref(id) : `/?${new URLSearchParams({ client: id })}`);
   const clients = MCP_CLIENTS.filter((client) => client.id !== "other");
   const otherClient = MCP_CLIENTS.find((client) => client.id === "other");
-  const bots = [
-    {
-      name: "Telegram",
-      icon: Send,
-      tone: "bg-primary-container text-on-primary-container",
-      accent: "bg-primary text-on-primary",
-      body: t("Message the bot like a friend. Link your account once and every answer uses your plan."),
-      question: t("Next 1A bus from Star Ferry?"),
-      answer: t("The next **1A** leaves Star Ferry in **4 min**, then 11 and 19 min."),
-      href: telegram.botUsername ? `https://t.me/${telegram.botUsername}` : "/keys/telegram",
-      enabled: telegram.enabled,
-    },
-    {
-      name: "WhatsApp",
-      icon: MessageCircle,
-      tone: "bg-tertiary-container text-on-tertiary-container",
-      accent: "bg-tertiary text-on-tertiary",
-      body: t("Ask about buses, weather or A&E waits right in WhatsApp, no app or setup needed."),
-      question: t("Any typhoon signal today?"),
-      answer: t("**No tropical cyclone signal** is in force. 28°C with a chance of showers."),
-      href: whatsAppNumber ? `https://wa.me/${whatsAppNumber}` : "/keys/whatsapp",
-      enabled: whatsAppConfig().enabled,
-    },
-  ];
+  const telegramHref = telegram.botUsername ? `https://t.me/${telegram.botUsername}` : "/keys/telegram";
   return (
     <div className="min-h-dvh bg-surface text-on-surface">
       <SiteHeader />
@@ -224,54 +199,42 @@ export default async function Home({ searchParams }: PageProps<"/">) {
           <div id="chat-apps" className="mt-16 mb-8 flex scroll-mt-24 flex-col gap-2">
             <span className="type-label-large text-primary">{t("Chat apps")}</span>
             <h3 className="type-headline-medium">{t("No AI app? Just message the bot.")}</h3>
-            <p className="max-w-2xl type-body-large text-on-surface-variant">{t("The same live data on Telegram and WhatsApp. Nothing to install or configure.")}</p>
+            <p className="max-w-2xl type-body-large text-on-surface-variant">{t("The same live data on Telegram. Nothing to install or configure.")}</p>
           </div>
-          <ul className="stagger grid gap-4 md:grid-cols-2">
-            {bots.map((bot) => {
-              const Icon = bot.icon;
-              const external = bot.href.startsWith("http");
-              return (
-                <li key={bot.name}>
-                  <Link
-                    href={bot.href}
-                    target={external ? "_blank" : undefined}
-                    rel={external ? "noreferrer" : undefined}
-                    className={`group state-layer relative flex h-full flex-col gap-6 overflow-hidden rounded-xl p-6 transition-[box-shadow,translate] duration-300 ease-emphasized hover:-translate-y-1 hover:shadow-elevation-3 md:p-8 ${bot.tone}`}
-                  >
-                    <Icon aria-hidden size={220} strokeWidth={1} className="pointer-events-none absolute -top-10 -right-10 opacity-[0.08] transition-transform duration-500 ease-emphasized group-hover:scale-110 group-hover:rotate-6" />
-                    <div className="flex items-center gap-4">
-                      <span className={`flex size-16 shrink-0 items-center justify-center rounded-full shadow-elevation-1 ${bot.accent}`}>
-                        <Icon size={30} />
-                      </span>
-                      <div className="flex flex-col">
-                        <h4 className="type-headline-small">{t("{name} bot", { name: bot.name })}</h4>
-                        {bot.enabled ? (
-                          <span className="inline-flex items-center gap-1.5 type-label-medium opacity-80">
-                            <span className="size-2 rounded-full bg-current" /> {t("Online now")}
-                          </span>
-                        ) : (
-                          <span className="type-label-medium opacity-80">{t("Coming soon")}</span>
-                        )}
-                      </div>
-                    </div>
-                    <p className="type-body-large opacity-90">{bot.body}</p>
-
-                    <div aria-hidden className="flex flex-col gap-2 rounded-lg bg-surface-container-lowest/70 p-4 text-on-surface backdrop-blur-sm">
-                      <p className="max-w-[85%] self-end rounded-lg rounded-br-xs bg-primary px-3 py-2 type-body-medium text-on-primary">{bot.question}</p>
-                      <p className="max-w-[85%] self-start rounded-lg rounded-bl-xs bg-surface-container-high px-3 py-2 type-body-medium">
-                        <BoldText text={bot.answer} />
-                      </p>
-                    </div>
-
-                    <span className={`mt-auto inline-flex h-12 items-center gap-2 self-start rounded-full px-6 type-label-large ${bot.accent}`}>
-                      {t("Chat on {name}", { name: bot.name })}
-                      <ArrowRight size={18} className="transition-transform duration-300 ease-emphasized group-hover:translate-x-1" />
-                    </span>
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
+          <Link
+            href={telegramHref}
+            target={telegram.botUsername ? "_blank" : undefined}
+            rel={telegram.botUsername ? "noreferrer" : undefined}
+            className="group state-layer relative grid items-center gap-6 overflow-hidden rounded-xl bg-primary-container p-6 text-on-primary-container transition-[box-shadow,translate] duration-300 ease-emphasized hover:-translate-y-1 hover:shadow-elevation-3 md:grid-cols-2 md:p-8"
+          >
+            <Send aria-hidden size={220} strokeWidth={1} className="pointer-events-none absolute -top-10 -right-10 opacity-[0.08] transition-transform duration-500 ease-emphasized group-hover:scale-110 group-hover:rotate-6" />
+            <div className="flex items-center gap-4">
+              <span className="flex size-16 shrink-0 items-center justify-center rounded-full bg-primary text-on-primary shadow-elevation-1">
+                <Send size={30} />
+              </span>
+              <div className="flex flex-col">
+                <h4 className="type-headline-small">{t("{name} bot", { name: "Telegram" })}</h4>
+                {telegram.enabled ? (
+                  <span className="inline-flex items-center gap-1.5 type-label-medium opacity-80">
+                    <span className="size-2 rounded-full bg-current" /> {t("Online now")}
+                  </span>
+                ) : (
+                  <span className="type-label-medium opacity-80">{t("Coming soon")}</span>
+                )}
+              </div>
+            </div>
+            <p className="type-body-large opacity-90">{t("Message the bot like a friend. Link your account once and every answer uses your plan.")}</p>
+            <div aria-hidden className="flex flex-col gap-2 rounded-lg bg-surface-container-lowest/70 p-4 text-on-surface backdrop-blur-sm md:col-start-2 md:row-span-3 md:row-start-1">
+              <p className="max-w-[85%] self-end rounded-lg rounded-br-xs bg-primary px-3 py-2 type-body-medium text-on-primary">{t("Next 1A bus from Star Ferry?")}</p>
+              <p className="max-w-[85%] self-start rounded-lg rounded-bl-xs bg-surface-container-high px-3 py-2 type-body-medium">
+                <BoldText text={t("The next **1A** leaves Star Ferry in **4 min**, then 11 and 19 min.")} />
+              </p>
+            </div>
+            <span className="inline-flex h-12 items-center gap-2 justify-self-start rounded-full bg-primary px-6 type-label-large text-on-primary">
+              {t("Chat on {name}", { name: "Telegram" })}
+              <ArrowRight size={18} className="transition-transform duration-300 ease-emphasized group-hover:translate-x-1" />
+            </span>
+          </Link>
         </section>
 
         <section id="how" className="scroll-mt-24">

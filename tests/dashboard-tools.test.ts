@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import type { ZodType } from "zod";
 import {
   ACCOUNT_SUMMARY_TOOL_NAME,
   actionHref,
@@ -21,6 +22,16 @@ const tools = dashboardTools(data);
 const run = (name: keyof typeof tools, input: unknown) => (tools[name].execute as unknown as (input: unknown, options: never) => Promise<unknown>)(input, options);
 
 describe("dashboard tools", () => {
+  it("offers Telegram but rejects the disabled WhatsApp page and linking action", () => {
+    const pages = tools[OPEN_PAGE_TOOL_NAME].inputSchema as ZodType;
+    const actions = tools[START_ACTION_TOOL_NAME].inputSchema as ZodType;
+    expect(pages.safeParse({ page: "whatsapp" }).success).toBe(false);
+    expect(actions.safeParse({ action: "link_whatsapp" }).success).toBe(false);
+    expect(pages.safeParse({ page: "telegram" }).success).toBe(true);
+    expect(actions.safeParse({ action: "link_telegram" }).success).toBe(true);
+    expect(actionHref({ action: "link_telegram" }).href).toBe("/keys/telegram");
+  });
+
   it("open pages by name", async () => {
     expect(await run(OPEN_PAGE_TOOL_NAME, { page: "usage_by_client" })).toEqual(DASHBOARD_PAGES.usage_by_client);
     expect(DASHBOARD_PAGES.tour.href).toBe("/dashboard?intro=all");

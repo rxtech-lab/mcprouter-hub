@@ -46,11 +46,11 @@ export default async function proxy(request: NextRequest, event: NextFetchEvent)
 
 /**
  * The proxy only refreshes the browser's session cookie; it never blocks a
- * request. `api/mcp` (including its OAuth endpoints) authenticates with bearer tokens, `api/whatsapp` and `api/telegram` with their webhook secrets, so the
+ * request. `api/mcp` (including its OAuth endpoints) authenticates with bearer tokens, `api/telegram` with its webhook secret, so the
  * session refresh is skipped on those hot paths, and on the public `.well-known` metadata and the MCP App sandbox page.
  */
 export const config = {
   matcher: [
-    "/((?!api/auth|api/mcp|api/whatsapp|api/telegram|mcp-app-sandbox|\\.well-known|_next/static|_next/image|favicon.ico|sitemap.xml|robots.txt|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
+    "/((?!api/auth|api/mcp|api/telegram|mcp-app-sandbox|\\.well-known|_next/static|_next/image|favicon.ico|sitemap.xml|robots.txt|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
   ],
 };

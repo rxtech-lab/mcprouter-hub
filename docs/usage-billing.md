@@ -7,7 +7,7 @@ RxSubscription; this change does not convert purchased credits into usage counts
 
 | Action | Usage key | Amount |
 | --- | --- | --- |
-| Signed-in chat message (web, Telegram, WhatsApp) | `chat` | 1 |
+| Signed-in chat message (web, Telegram) | `chat` | 1 |
 | Direct ordinary MCP tool call (API key or OAuth) | `mcp_calls` | 1 |
 | Any `unified-news` tool, including during a metered chat | `premium_mcp` | 1 |
 | Ordinary tools during an already metered chat | Included in `chat` | 0 extra |

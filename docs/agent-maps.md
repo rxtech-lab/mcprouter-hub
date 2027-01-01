@@ -1,6 +1,6 @@
 # Agent maps
 
-Web chat offers `show_map` alongside `show_ui` and `show_tool_ui`, including provider-scoped chat. It places a map in the assistant's reply, preserved with the tool input in chat history. Telegram and WhatsApp do not receive this web-only tool.
+Web chat offers `show_map` alongside `show_ui` and `show_tool_ui`, including provider-scoped chat. It places a map in the assistant's reply, preserved with the tool input in chat history. Telegram does not receive this web-only tool.
 
 Input: `{ title, pins, routes }`. Use empty arrays for unused collections. A pin has `{ label, latitude, longitude, description? }`; a route has `{ label, coordinates: [{ latitude, longitude }, ...] }`. All coordinates use decimal degrees. Limits: 50 pins, 5 routes, 2–1,000 coordinates per route, valid latitudes/longitudes, and at least one pin or route.
 

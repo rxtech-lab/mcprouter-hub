@@ -44,7 +44,7 @@ export default async function UsageClientsPage({ searchParams }: PageProps<"/usa
       ) : clients.length === 0 ? (
         <div className="p-4">
           <EmptyState icon={<Users size={32} />} title={t("No calls in this range")}>
-            {t("Calls from your API keys, connected apps, Telegram and WhatsApp will appear here.")}
+            {t("Calls from your API keys, connected apps and Telegram will appear here.")}
           </EmptyState>
         </div>
       ) : (
